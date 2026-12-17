@@ -1,0 +1,7 @@
+com.moosich.player.app-pngs-0 /home/hashhpixel/Desktop/MoosicH/app/build/generated/res/pngs/debug
+com.moosich.player.app-resValues-1 /home/hashhpixel/Desktop/MoosicH/app/build/generated/res/resValues/debug
+com.moosich.player.app-packageDebugResources-2 /home/hashhpixel/Desktop/MoosicH/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.moosich.player.app-packageDebugResources-3 /home/hashhpixel/Desktop/MoosicH/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.moosich.player.app-merged_res-4 /home/hashhpixel/Desktop/MoosicH/app/build/intermediates/merged_res/debug
+com.moosich.player.app-debug-5 /home/hashhpixel/Desktop/MoosicH/app/src/debug/res
+com.moosich.player.app-main-6 /home/hashhpixel/Desktop/MoosicH/app/src/main/res

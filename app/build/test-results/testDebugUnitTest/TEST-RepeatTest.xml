@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="RepeatTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-17T06:15:21" hostname="hashhpixel-GF63-Thin-9SCXR" time="0.007">
+  <properties/>
+  <testcase name="repeat OFF with different track must select next track" classname="RepeatTest" time="0.002"/>
+  <testcase name="repeat ONE must repeat current track" classname="RepeatTest" time="0.001"/>
+  <testcase name="repeat mode values are correct" classname="RepeatTest" time="0.001"/>
+  <testcase name="repeat ALL must repeat entire queue" classname="RepeatTest" time="0.001"/>
+  <testcase name="repeat OFF must not repeat any track" classname="RepeatTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

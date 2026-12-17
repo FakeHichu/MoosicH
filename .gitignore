@@ -1,0 +1,47 @@
+# Gradle generated files
+/.gradle/
+
+# Build outputs
+/build/
+
+# IDE specific
+/.idea/
+
+# Local properties (Android)
+local.properties
+
+# OS X generated files
+.DS_Store
+
+# Xcode DerivedData (user-specific, not in repo)
+# Note: Typically added to .gitignore per-user, not committed
+# DerivedData/
+
+# Do NOT ignore these (per instructions):
+# - Gradle wrapper (gradlew, gradle wrapper config)
+# - Source code (app/src/)
+# - Version catalog (gradle/libs.versions.toml)
+# - Project configuration files
+
+# The following are intentionally NOT ignored so they remain tracked:
+# Project configuration files (these SHOULD be version-controlled)
+/gradle/wrapper/gradle-wrapper.properties
+
+# Source code and resources remain tracked
+/app/src/
+
+# Version catalog
+/gradle/libs.versions.toml
+
+# Project root configuration
+/settings.gradle.kts
+/README.md
+/AGENTS.md
+/ARCHITECTURE.md
+/DECISIONS.md
+/TASKS.md
+
+# Xcode project files (user-specific, typically not committed)
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/

@@ -1,0 +1,2 @@
+com.moosich.player:string/app_name = 0x7f020000
+com.moosich.player:drawable/ic_launcher = 0x7f010000
