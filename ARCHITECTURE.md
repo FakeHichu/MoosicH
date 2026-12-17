@@ -76,14 +76,15 @@ app/src/main/java/com/moosich/player/
 │   │   └── util/                          ← shared utilities (no Android types)
 │   ├── designsystem/
 │   │   ├── theme/
-│   │   │   └── MoosicHTheme.kt            ← integrator-owned; single theme entry point
+│   │   │   ├── MoosicHTheme.kt            ← integrator-owned; single theme entry point
+│   │   │   └── LocalPlayerColors.kt       ← CompositionLocal for per-screen dynamic colors
 │   │   ├── color/
 │   │   │   └── MoosicHColors.kt
 │   │   ├── typography/
 │   │   │   └── MoosicHTypography.kt
 │   │   ├── shape/
 │   │   │   └── MoosicHShapes.kt
-│   │   └── component/                     ← shared Compose components (MiniPlayer, TrackRow, etc.)
+│   │   └── component/                     ← shared Compose components
 │   └── testing/                           ← shared test helpers and fakes
 │
 ├── domain/
@@ -93,12 +94,15 @@ app/src/main/java/com/moosich/player/
 │   │   ├── PlaybackState.kt
 │   │   ├── Queue.kt
 │   │   ├── Playlist.kt
-│   │   └── SleepTimer.kt
+│   │   ├── SleepTimer.kt
+│   │   ├── EqProfile.kt                   ← new: named EQ profile model
+│   │   └── PlayerColors.kt               ← new: dynamic album art color data class
 │   ├── repository/
 │   │   ├── LibraryRepository.kt           ← integrator-owned contract
 │   │   ├── PlaybackRepository.kt          ← integrator-owned contract
 │   │   ├── PlaylistRepository.kt          ← integrator-owned contract
-│   │   └── SkinRepository.kt             ← integrator-owned contract
+│   │   ├── SkinRepository.kt             ← integrator-owned contract
+│   │   └── EqRepository.kt               ← integrator-owned contract (new)
 │   └── usecase/                           ← optional; add only when logic is non-trivial
 │
 ├── data/
@@ -109,14 +113,20 @@ app/src/main/java/com/moosich/player/
 │   │   │   │   ├── PlaylistDao.kt
 │   │   │   │   ├── FavoriteDao.kt
 │   │   │   │   ├── PlayHistoryDao.kt
-│   │   │   │   └── CustomSkinDao.kt
+│   │   │   │   ├── CustomSkinDao.kt
+│   │   │   │   ├── EqProfileDao.kt        ← new
+│   │   │   │   ├── TrackRatingDao.kt      ← new
+│   │   │   │   └── ExcludedFolderDao.kt   ← new
 │   │   │   └── entity/
 │   │   │       ├── PlaylistEntity.kt
 │   │   │       ├── PlaylistTrackCrossRef.kt
 │   │   │       ├── FavoriteEntity.kt
 │   │   │       ├── PlayHistoryEntity.kt
 │   │   │       ├── CustomSkinEntity.kt
-│   │   │       └── MusicFolderEntity.kt
+│   │   │       ├── MusicFolderEntity.kt
+│   │   │       ├── EqProfileEntity.kt     ← new
+│   │   │       ├── TrackRatingEntity.kt   ← new
+│   │   │       └── ExcludedFolderEntity.kt ← new
 │   │   ├── datastore/
 │   │   │   └── AppPreferencesDataStore.kt
 │   │   └── media/
@@ -125,22 +135,30 @@ app/src/main/java/com/moosich/player/
 │   ├── mapper/
 │   │   ├── TrackMapper.kt
 │   │   ├── PlaylistMapper.kt
-│   │   └── SkinMapper.kt
+│   │   ├── SkinMapper.kt
+│   │   └── EqProfileMapper.kt             ← new
+│   ├── backup/
+│   │   ├── BackupManager.kt               ← new: zip creation and extraction
+│   │   └── BackupModels.kt                ← new: serializable backup section models
 │   └── repository/
 │       ├── LibraryRepositoryImpl.kt
 │       ├── PlaylistRepositoryImpl.kt
-│       └── SkinRepositoryImpl.kt
+│       ├── SkinRepositoryImpl.kt
+│       └── EqRepositoryImpl.kt            ← new
 │
 ├── playback/
 │   ├── service/
 │   │   └── MoosicHPlaybackService.kt
 │   ├── controller/
-│   │   └── PlaybackController.kt          ← integrator-owned contract; impl lives here too
+│   │   ├── PlaybackController.kt          ← integrator-owned contract; impl lives here too
+│   │   └── SleepTimerController.kt
 │   ├── queue/
 │   │   └── QueueManager.kt
 │   └── audio/
-│       ├── EqualizerController.kt
-│       └── VisualizerController.kt
+│       ├── EqualizerController.kt         ← owns Equalizer + BassBoost + Virtualizer
+│       ├── VisualizerController.kt
+│       ├── ReplayGainProcessor.kt         ← new: AudioProcessor for gain adjustment
+│       └── SmartShuffleManager.kt         ← new: session-scoped shuffle deprioritization
 │
 └── feature/
     ├── home/
@@ -150,7 +168,8 @@ app/src/main/java/com/moosich/player/
     │   ├── LibraryScreen.kt
     │   ├── LibraryViewModel.kt
     │   ├── albums/
-    │   └── artists/
+    │   ├── artists/
+    │   └── genres/                        ← new
     ├── search/
     │   ├── SearchScreen.kt
     │   └── SearchViewModel.kt
@@ -159,7 +178,8 @@ app/src/main/java/com/moosich/player/
     │   └── PlayerViewModel.kt
     ├── playlists/
     │   ├── PlaylistsScreen.kt
-    │   └── PlaylistsViewModel.kt
+    │   ├── PlaylistsViewModel.kt
+    │   └── PlaylistDetailScreen.kt
     ├── skins/
     │   ├── SkinsScreen.kt
     │   ├── SkinsViewModel.kt
@@ -177,6 +197,8 @@ app/src/main/java/com/moosich/player/
     ├── equalizer/
     │   ├── EqualizerScreen.kt
     │   └── EqualizerViewModel.kt
+    ├── widget/
+    │   └── PlaybackWidget.kt              ← new: Glance widget
     └── settings/
         ├── SettingsScreen.kt
         └── SettingsViewModel.kt
@@ -199,7 +221,13 @@ data class Track(
     val uri: Uri,
     val title: String,
     val artist: String?,
+    val albumArtist: String?,
     val album: String?,
+    val genre: String?,
+    val composer: String?,
+    val year: Int?,
+    val trackNumber: Int?,
+    val discNumber: Int?,
     val durationMs: Long,
     val dateAddedSeconds: Long?,
     val albumId: Long?,
@@ -207,7 +235,7 @@ data class Track(
 )
 ```
 
-`Uri` is kept here because `Track` is unavoidably tied to Android content URIs for playback. Pure value objects that do not need URIs should not carry `Context` or other Android types.
+`Uri` is kept here because `Track` is unavoidably tied to Android content URIs for playback. All new fields (`albumArtist`, `genre`, `composer`, `year`, `trackNumber`, `discNumber`) are nullable; a null value means the tag is absent or unreadable from MediaStore. These fields are read at scan time and are not persisted in Room.
 
 ### 4.2 `SkinConfig` model
 
@@ -241,12 +269,19 @@ data class PlaybackState(
     val positionMs: Long,
     val durationMs: Long,
     val shuffleEnabled: Boolean,
+    val smartShuffleEnabled: Boolean,
     val repeatMode: RepeatMode,
-    val queue: List<Track>
+    val queue: List<Track>,
+    val currentQueueIndex: Int,
+    val playbackSpeed: Float,         // default 1.0f
+    val stopAfterCurrent: Boolean,    // stop at end of current track
+    val audioSessionId: Int           // for EQ/visualizer attachment
 )
 
 enum class RepeatMode { OFF, ONE, ALL }
 ```
+
+`audioSessionId` is exposed here so `EqualizerController` and `VisualizerController` can re-attach when the session changes without coupling directly to the service.
 
 ### 4.4 Repository interfaces
 
@@ -257,10 +292,16 @@ interface LibraryRepository {
     suspend fun scan(): Result<Unit>
     fun observeAlbums(): Flow<List<Album>>
     fun observeArtists(): Flow<List<Artist>>
+    fun observeGenres(): Flow<List<Genre>>
     suspend fun search(query: String): List<Track>
     fun observeFolders(): Flow<List<MusicFolder>>
     suspend fun addFolder(uri: Uri): Result<Unit>
     suspend fun removeFolder(uri: Uri)
+    fun observeExcludedFolders(): Flow<List<String>>
+    suspend fun addExcludedFolder(path: String)
+    suspend fun removeExcludedFolder(path: String)
+    fun observeRating(uri: Uri): Flow<Int>
+    suspend fun setRating(uri: Uri, rating: Int)
 }
 
 // domain/repository/PlaybackRepository.kt
@@ -274,10 +315,15 @@ interface PlaybackRepository {
     suspend fun skipToNext()
     suspend fun skipToPrevious()
     suspend fun setShuffleEnabled(enabled: Boolean)
+    suspend fun setSmartShuffleEnabled(enabled: Boolean)
     suspend fun setRepeatMode(mode: RepeatMode)
+    suspend fun setPlaybackSpeed(speed: Float)
+    suspend fun setStopAfterCurrent(stop: Boolean)
     suspend fun addToQueue(track: Track)
     suspend fun removeFromQueue(index: Int)
     suspend fun moveQueueItem(from: Int, to: Int)
+    suspend fun saveCurrentQueueState()
+    suspend fun restoreQueueState(): Boolean   // returns true if state was available
 }
 
 // domain/repository/PlaylistRepository.kt
@@ -287,12 +333,21 @@ interface PlaylistRepository {
     suspend fun renamePlaylist(id: Long, name: String)
     suspend fun deletePlaylist(id: Long)
     suspend fun addTrackToPlaylist(playlistId: Long, track: Track)
-    suspend fun removeTrackFromPlaylist(playlistId: Long, trackId: Long)
+    suspend fun removeTrackFromPlaylist(playlistId: Long, trackUri: String)
     suspend fun reorderTrack(playlistId: Long, from: Int, to: Int)
+    suspend fun saveQueueAsPlaylist(name: String, tracks: List<Track>): Playlist
     fun observeFavorites(): Flow<List<Track>>
     suspend fun addFavorite(track: Track)
-    suspend fun removeFavorite(trackId: Long)
-    suspend fun isFavorite(trackId: Long): Boolean
+    suspend fun removeFavorite(trackUri: String)
+    suspend fun isFavorite(trackUri: String): Boolean
+    // Smart auto-playlists — read-only, generated by query
+    fun observeMostPlayed(limit: Int = 50): Flow<List<Track>>
+    fun observeRecentlyPlayed(limit: Int = 50): Flow<List<Track>>
+    fun observeRecentlyAdded(withinDays: Int = 30, limit: Int = 100): Flow<List<Track>>
+    fun observeTopRated(minRating: Int = 4, limit: Int = 100): Flow<List<Track>>
+    // M3U
+    suspend fun importM3u(uri: Uri): Result<Playlist>
+    suspend fun exportPlaylist(playlistId: Long, destinationUri: Uri): Result<Unit>
 }
 
 // domain/repository/SkinRepository.kt
@@ -312,6 +367,7 @@ interface SkinRepository {
 // playback/controller/PlaybackController.kt
 interface PlaybackController {
     val state: StateFlow<PlaybackState>
+    val audioSessionId: Int              // current ExoPlayer audio session ID
     fun play(track: Track)
     fun playQueue(tracks: List<Track>, startIndex: Int)
     fun pause()
@@ -320,7 +376,10 @@ interface PlaybackController {
     fun skipToNext()
     fun skipToPrevious()
     fun setShuffleEnabled(enabled: Boolean)
+    fun setSmartShuffleEnabled(enabled: Boolean)
     fun setRepeatMode(mode: RepeatMode)
+    fun setPlaybackSpeed(speed: Float)   // 0.25f–2.0f; pitch = 1.0f always
+    fun setStopAfterCurrent(stop: Boolean)
     fun addToQueue(track: Track)
     fun removeFromQueue(index: Int)
     fun moveQueueItem(from: Int, to: Int)
@@ -352,6 +411,7 @@ Additional routes (not in bottom nav):
 | `skin_editor/{skinId}` | `SkinEditorScreen` | `SkinsScreen` |
 | `library/albums/{albumId}` | `AlbumDetailScreen` | `LibraryScreen` |
 | `library/artists/{artistId}` | `ArtistDetailScreen` | `LibraryScreen` |
+| `library/genres/{genreName}` | `GenreDetailScreen` | `LibraryScreen` |
 | `playlists/{playlistId}` | `PlaylistDetailScreen` | `PlaylistsScreen` |
 
 Rules:
@@ -455,16 +515,23 @@ Owned exclusively by the integrator. No agent may add or alter entities without 
 | Table | Purpose | Key columns |
 |---|---|---|
 | `playlist` | User playlists | `id`, `name`, `created_at` |
-| `playlist_track_cross_ref` | Tracks in playlists with order | `playlist_id`, `track_id`, `position` |
-| `favorite` | Favorited track IDs | `track_id`, `added_at` |
-| `play_history` | Recently played | `track_id`, `played_at` |
+| `playlist_track_cross_ref` | Tracks in playlists with order | `playlist_id`, `track_uri`, `position` |
+| `favorite` | Favorited tracks | `track_uri`, `added_at` |
+| `play_history` | Play events | `track_id` (soft), `track_uri` (durable), `played_at` |
+| `track_rating` | Star ratings per track | `track_uri`, `rating` (0–5), `updated_at` |
 | `custom_skin` | User-created skin JSON | `id`, `name`, `config_json`, `created_at` |
+| `eq_profile` | Named EQ configurations | `id`, `name`, `bands_json`, `device_binding` (nullable), `is_built_in` |
 | `music_folder` | SAF-granted folder URIs | `uri`, `granted_at` |
+| `excluded_folder` | Excluded folder paths | `path`, `excluded_at` |
 
 Rules:
-- `track_id` stores the MediaStore ID, treated as a soft reference. The content URI is the durable identity.
+- `playlist_track_cross_ref` uses `track_uri` (not `track_id`) as the durable reference. MediaStore IDs can change after a rescan on some devices. The old `track_id` column is retained as a soft reference for display purposes only.
+- `play_history` stores both `track_id` (soft, for fast aggregation) and `track_uri` (durable canonical key). Query smart playlists by URI; use ID as a cache hint only.
+- `track_rating` rating of 0 means unrated.
+- `eq_profile` `bands_json` stores a JSON array of `{bandIndex, gainMillibels}` objects. `is_built_in` profiles are not stored in Room (they are constants in `EqRepositoryImpl`); if `is_built_in = true` somehow appears in the table it is ignored on read.
 - Use database migrations for all schema changes. No destructive migrations in production.
-- Define indexes on `playlist_id` in `playlist_track_cross_ref` and on `played_at` in `play_history`.
+- Define indexes: `playlist_id` on `playlist_track_cross_ref`; `played_at` on `play_history`; `track_uri` on `track_rating`.
+- Schema version starts at 1.
 
 ---
 
@@ -489,6 +556,16 @@ Rules:
 - UI binds to the service through a `MediaController` via `SessionToken`. This connection is managed in one place (the app-level composition root or `AppViewModel`), not in individual feature ViewModels.
 - Sleep timer is implemented as a coroutine job inside the playback layer, not in a UI ViewModel. It survives screen navigation.
 
+**Gapless playback:** The queue is passed to ExoPlayer as a complete `MediaItem` list via `setMediaItems()`. ExoPlayer pre-buffers the next item automatically. `QueueManager` never calls `prepare()` or `setMediaSource()` on individual tracks mid-queue; it always rebuilds the item list and calls `setMediaItems()` with the current position retained.
+
+**ReplayGain:** A `ReplayGainProcessor` (implements `AudioProcessor`) is registered in the `DefaultRenderersFactory` audio processor chain before EQ effects. It reads a `replayGainDb: Float` value provided per-track by the playback layer, and scales the PCM sample amplitude accordingly. If the value is 0.0f, no scaling is applied. The processor chain order is: source → `ReplayGainProcessor` → standard EQ effects → output.
+
+**Persistent queue state:** On every meaningful change (track change, queue modification, seek position change ≥ 5 s), write to DataStore: current track URI, queue as ordered list of track URIs, current queue index, position, shuffle flags, repeat mode. On service `onCreate`, before creating the `MediaSession`, check DataStore for a saved state and restore if present. Restoration is best-effort: tracks whose URIs are no longer accessible are silently skipped.
+
+**Smart shuffle:** `SmartShuffleManager` maintains an in-memory `LinkedHashSet<String>` of recently played track URIs in the current service session (maximum 100 entries; oldest removed first). When ExoPlayer's `ShuffleOrder` is queried for the next index, `SmartShuffleManager` biases selection away from entries in the set when alternatives exist. This is entirely in-memory; it does not survive process death.
+
+**Audio session ID exposure:** `PlaybackState.audioSessionId` is updated whenever ExoPlayer's `AudioSessionIdListener` fires. `EqualizerController` and `VisualizerController` observe this value and re-attach when it changes.
+
 ---
 
 ## 12. Lyrics
@@ -506,9 +583,170 @@ Rules:
 
 - Both are attached to the ExoPlayer audio session ID.
 - `VisualizerController` and `EqualizerController` live in `playback/audio/`.
-- The session ID is exposed from `PlaybackController` or `PlaybackState`.
+- The session ID is exposed from `PlaybackState.audioSessionId`.
+- Both components observe `audioSessionId` from `PlaybackController.state` and re-attach when the value changes.
 - Both components detect hardware/API unavailability and report it through their own state flows.
 - Feature ViewModels (`VisualizerViewModel`, `EqualizerViewModel`) collect that state and display appropriate unavailable messages — no silent failures.
+- **Visualizer sampling rate:** Cap `Visualizer` callback processing at 60 Hz via a `conflate()` on the state flow. Do not post full-rate sample arrays to the Compose rendering thread.
+
+`EqualizerController` manages three distinct Android audio effects:
+- `android.media.audiofx.Equalizer` — per-band gain.
+- `android.media.audiofx.BassBoost` — low-frequency enhancement.
+- `android.media.audiofx.Virtualizer` — stereo widening.
+
+All three share the same audio session ID, are created and released together, and report availability through a single `AudioEffectsState`:
+
+```kotlin
+data class AudioEffectsState(
+    val equalizerSupported: Boolean,
+    val bassBoostSupported: Boolean,
+    val virtualizerSupported: Boolean,
+    val bandCount: Int,
+    val bandFrequencies: List<Int>,        // center frequencies in mHz
+    val bandGains: List<Int>,              // current gains in millibels
+    val bassBoostStrength: Int,            // 0–1000
+    val virtualizerStrength: Int,          // 0–1000
+    val activeProfileId: String?
+)
+```
+
+---
+
+## 14. EQ profiles
+
+```kotlin
+// domain/model/EqProfile.kt
+data class EqProfile(
+    val id: String,
+    val name: String,
+    val bands: List<BandGain>,
+    val isBuiltIn: Boolean = false,
+    val deviceBinding: String? = null      // reserved for future per-device switching; null in V1
+)
+
+data class BandGain(val bandIndex: Int, val gainMillibels: Int)
+```
+
+```kotlin
+// domain/repository/EqRepository.kt
+interface EqRepository {
+    fun observeProfiles(): Flow<List<EqProfile>>
+    fun observeActiveProfile(): Flow<EqProfile?>
+    suspend fun setActiveProfile(profileId: String)
+    suspend fun saveProfile(profile: EqProfile)
+    suspend fun deleteProfile(profileId: String)   // built-in profiles cannot be deleted
+    fun getBuiltInProfiles(): List<EqProfile>
+}
+```
+
+Built-in profiles (immutable constants in `EqRepositoryImpl`): Flat, Rock, Pop, Classical, Jazz, Bass Boost, Vocal Clarity. Active profile ID is persisted in DataStore as `PreferenceKeys.activeEqProfileId`.
+
+---
+
+## 15. Dynamic album art colors
+
+Dynamic colors are scoped exclusively to `PlayerScreen`. The mechanism:
+
+1. `PlayerViewModel` observes `currentTrack.artworkUri`.
+2. When the URI changes, it launches a coroutine on the IO dispatcher that loads the bitmap (via Coil's `ImageLoader.execute()`) and runs `Palette.from(bitmap).generate()`.
+3. The extracted dominant swatch (or vibrant swatch as fallback) is wrapped in `PlayerColors(accent: Color, onAccent: Color, background: Color)` and emitted to `PlayerUiState`.
+4. `PlayerScreen` wraps its content in `CompositionLocalProvider(LocalPlayerColors provides playerColors)`.
+5. Only composables inside `PlayerScreen` read `LocalPlayerColors.current`. Global screens read `MaterialTheme.colorScheme` as before.
+6. If palette extraction returns no usable swatch (e.g., blank artwork, extraction exception), `PlayerColors` defaults to the global skin's accent and surface values — no visible error.
+7. The `Palette` API is part of `androidx.palette:palette-ktx`, which must be added to the version catalog by the integrator before MH-010.
+
+```kotlin
+// core/designsystem/theme/LocalPlayerColors.kt
+data class PlayerColors(
+    val accent: Color,
+    val onAccent: Color,
+    val background: Color
+)
+
+val LocalPlayerColors = compositionLocalOf<PlayerColors?> { null }
+```
+
+---
+
+## 16. Home screen widget
+
+The widget is implemented using **Jetpack Glance** (`androidx.glance:glance-appwidget`), which must be added to the version catalog by the integrator before MH-025.
+
+Architecture:
+- `PlaybackWidget` extends `GlanceAppWidget`.
+- Widget state is sourced from `MediaController` connected to `MoosicHPlaybackService` via `SessionToken`.
+- State updates are pushed to the widget via `GlanceAppWidgetManager.updateAll()` called from a `BroadcastReceiver` that listens to `MediaSession` playback state broadcasts.
+- Widget actions (play/pause, skip) send `PendingIntent` commands to `MoosicHPlaybackService` via the standard Media3 session command mechanism.
+- Widget does not hold a persistent `MediaController` connection; it fetches state on update and releases immediately.
+
+Glance constraints to respect:
+- Only Glance composables (`Row`, `Column`, `Text`, `Image`, `Button`) — no arbitrary Compose layout.
+- No complex animations.
+- Maximum two widget sizes: 4×1 compact and 4×2 expanded (optional).
+
+---
+
+## 17. Backup and restore
+
+`BackupManager` lives in `data/backup/` and is owned by the integrator.
+
+```kotlin
+class BackupManager(
+    private val db: MoosicHDatabase,
+    private val dataStore: AppPreferencesDataStore,
+    private val context: Context
+) {
+    suspend fun createBackup(destinationUri: Uri): Result<Unit>
+    suspend fun restoreBackup(sourceUri: Uri, replaceAll: Boolean): RestoreResult
+}
+
+data class RestoreResult(
+    val success: Boolean,
+    val sectionsRestored: List<String>,
+    val sectionsFailed: List<String>,
+    val schemaVersion: Int
+)
+```
+
+Backup file format: a `.zip` written to the SAF `destinationUri`. Contents:
+```
+manifest.json          { "schemaVersion": 1, "appVersion": "...", "createdAt": "..." }
+playlists.json         [ { "name": ..., "createdAt": ..., "tracks": [ { "uri": ..., "position": ... } ] } ]
+favorites.json         [ { "uri": ..., "addedAt": ... } ]
+ratings.json           [ { "uri": ..., "rating": ... } ]
+custom_skins.json      [ { ... SkinConfig JSON ... } ]
+play_history.json      [ { "uri": ..., "playedAt": ... } ] (last 1000 entries)
+settings.json          { "activeSkinId": ..., "replayGainMode": ..., ... }
+```
+
+Each section is independently versioned. `BackupManager` reads `manifest.json` first; if `schemaVersion > MAX_SUPPORTED_VERSION`, abort with an error. Unknown JSON fields in any section are ignored (lenient deserialization).
+
+---
+
+## 18. DataStore preference keys (complete list)
+
+All DataStore keys live in `PreferenceKeys` object inside `AppPreferencesDataStore`:
+
+```kotlin
+object PreferenceKeys {
+    val activeSkinId = stringPreferencesKey("active_skin_id")
+    val activeEqProfileId = stringPreferencesKey("active_eq_profile_id")
+    val replayGainMode = stringPreferencesKey("replay_gain_mode")     // TRACK / ALBUM / DISABLED
+    val playbackSpeed = floatPreferencesKey("playback_speed")
+    val gaplessEnabled = booleanPreferencesKey("gapless_enabled")
+    val smartShuffleEnabled = booleanPreferencesKey("smart_shuffle_enabled")
+    val endOfQueueBehavior = stringPreferencesKey("end_of_queue_behavior")  // STOP / CONTINUE
+    val sleepTimerFadeOut = booleanPreferencesKey("sleep_timer_fade_out")
+    val nowPlayingLayout = stringPreferencesKey("now_playing_layout")  // STANDARD / IMMERSIVE
+    val lyricsDisplayEnabled = booleanPreferencesKey("lyrics_display_enabled")
+    // Persistent queue state (write on each change; read on service start)
+    val savedQueueTrackUris = stringPreferencesKey("saved_queue_uris")    // JSON array
+    val savedQueueIndex = intPreferencesKey("saved_queue_index")
+    val savedQueuePositionMs = longPreferencesKey("saved_queue_position_ms")
+    val savedShuffleEnabled = booleanPreferencesKey("saved_shuffle_enabled")
+    val savedRepeatMode = stringPreferencesKey("saved_repeat_mode")
+}
+```
 
 ---
 

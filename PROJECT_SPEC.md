@@ -38,25 +38,47 @@ The first release must deliver a polished, dependable offline music experience. 
 
 - Automatic discovery of supported local audio through Android MediaStore.
 - Manual folder selection through Android Storage Access Framework (SAF).
+- Automatic incremental library updates via MediaStore content observer.
+- Folder exclusion list to hide system sound folders from the library.
 - Song library with search and sorting.
-- Basic album and artist browsing.
+- Album, artist and genre browsing.
 - Album artwork and audio metadata display where available.
 - Playback: play, pause, seek, previous, next.
+- Gapless playback.
+- Playback speed control (0.25×–2× with pitch correction).
+- ReplayGain support: read track and album gain tags and apply as a pre-EQ gain stage.
+- Fade-out at sleep-timer expiry and configurable end-of-queue behavior.
+- Stop-after-current-track action.
 - Queue management.
+- Persistent queue and playback state restoration after process death.
 - Shuffle and repeat modes.
+- Smart shuffle: deprioritize recently played tracks within a session.
 - Background playback through Media3 and a media session service.
 - System notification and lock-screen playback controls.
 - Home screen and persistent mini-player.
+- Home screen playback widget (compact 4×1).
 - Playlists and favorites.
+- Smart auto-playlists: Most Played, Recently Played, Recently Added.
+- M3U/M3U8 playlist import and export.
+- Save current queue as a named playlist.
+- Track ratings (1–5 stars) stored locally.
+- Listening history collection for future statistics display.
 - Dark AMOLED default theme.
 - Built-in skin presets.
 - Custom theme editing: colors and selected visual properties.
 - Persist active theme and user-created themes.
+- Dynamic album artwork color theming on the Now Playing screen.
+- Multiple Now Playing screen layout options.
 - Embedded lyrics display when available.
 - External synchronized `.lrc` lyrics support.
+- Full-screen lyrics view.
 - Basic audio visualizer using supported Android APIs.
 - Equalizer using Android audio effects where supported by the device.
-- Sleep timer.
+- Equalizer profiles: save and load named EQ configurations.
+- Bass boost using Android audio effects where supported.
+- Virtualizer (stereo widening) using Android audio effects where supported.
+- Sleep timer with optional fade-out.
+- Backup and restore: playlists, favorites, ratings, custom skins and listening history.
 - Settings and permission/error states.
 
 ### Explicitly out of scope for Version 1
@@ -71,6 +93,15 @@ The first release must deliver a polished, dependable offline music experience. 
 - Uploading or copying users' music to a server.
 - Complex DSP or promises of identical equalizer support on every device.
 - Wear OS, Android Auto and casting unless separately scoped.
+- ID3 / Vorbis tag editing.
+- Multiple independent queues.
+- Automatic per-output-device EQ profile switching.
+- True overlapping crossfade (dual audio streams).
+- CUE sheet support.
+- Hi-Res or USB DAC specialized output paths.
+- Online album art downloading.
+- Lyric timing editor.
+- Import/export shareable skin packages.
 
 ### Future extension points (not implementation tasks now)
 
@@ -79,6 +110,13 @@ The first release must deliver a polished, dependable offline music experience. 
 - Import/export shareable skin packages.
 - Additional audio providers.
 - Android Auto and external device integrations.
+- Listening statistics display screen (data collection is V1; display screen is post-V1 optional).
+- Multiple independent named queues.
+- Automatic per-output-device EQ profile switching.
+- In-app ID3 / metadata tag editor.
+- Lyric timing editor.
+- True overlapping crossfade.
+- CUE sheet support.
 
 Do not build empty screens or fake controls for future features. Keep future capabilities out of Version 1 navigation until they are real.
 
@@ -264,11 +302,19 @@ Library views:
 - All songs.
 - Albums.
 - Artists.
+- Genres.
 - Folders / selected sources.
 - Search.
-- Sort by title, artist, album, date added and duration where data exists.
+- Sort by title, artist, album, date added, duration and genre where data exists.
 
 Search should be local and responsive. Debounce text input where useful.
+
+Folder exclusion:
+- Allow users to mark specific folders as excluded from the library scan.
+- Store exclusions in Room (`ExcludedFolderEntity`).
+- Apply exclusions in `LibraryRepositoryImpl` before the track list is emitted.
+- When a scan finds audio in known system folders (`Notifications/`, `Ringtones/`, `Alarms/`, `WhatsApp/`), suggest excluding them on first scan. The user must confirm.
+- Do not silently exclude any folder without user action.
 
 ### 5.4 Playback
 
@@ -280,7 +326,12 @@ Required:
 - Previous/next.
 - Queue and queue reordering/removal.
 - Shuffle.
+- Smart shuffle: in shuffle mode, deprioritize tracks played in the last 30 minutes within the current session. This is a local in-memory weight; no ML or server required.
 - Repeat off / one / all.
+- Gapless playback: queue tracks as a `MediaItem` list in a single `setMediaItems()` call so ExoPlayer pre-buffers the next item. Never call `prepare()` on individual tracks mid-queue.
+- Playback speed: expose `setPlaybackSpeed(speed: Float)` on `PlaybackController`. Speed range 0.25–2.0 in 0.25 steps. Pitch correction is applied by default via ExoPlayer's `PlaybackParameters(speed, pitch = 1.0f)`.
+- ReplayGain: read `REPLAYGAIN_TRACK_GAIN` and optionally `REPLAYGAIN_ALBUM_GAIN` tags from audio metadata and apply a pre-gain adjustment via a custom `AudioProcessor` in the ExoPlayer render chain. The gain stage must be inserted before EQ effects. Supported tag containers: ID3v2 (MP3), Vorbis comments (FLAC/OGG), MP4 user data (M4A). If tags are absent, apply 0 dB gain (no change). If tags are malformed, log and skip silently.
+- ReplayGain mode setting: Track gain (default), Album gain, Disabled. Persist in DataStore.
 - Current track and playback state.
 - Position/duration updates at a sensible UI update rate.
 - Audio focus handling.
@@ -288,6 +339,9 @@ Required:
 - Notification controls.
 - Lock-screen media controls.
 - Background playback.
+- End-of-queue behavior: Stop (default), Repeat All (alias of repeat mode), or no-op when repeat mode handles it. Configurable in settings.
+- Stop after current track: a one-tap action on Now Playing that stops playback when the current track ends, without affecting the queue. Distinct from the sleep timer.
+- Persistent queue and playback state: on each queue/position change, persist current track URI, queue track URI list, position, shuffle state and repeat mode to DataStore. Restore on service startup before the user interacts.
 - Recover gracefully from deleted/unavailable media URIs.
 - Release player resources correctly.
 
@@ -299,7 +353,7 @@ Playback service:
 
 Do not instantiate multiple competing ExoPlayer instances.
 
-### 5.5 Playlists and favorites
+### 5.5 Playlists, favorites and smart collections
 
 - Create, rename and delete playlists.
 - Add/remove tracks.
@@ -308,6 +362,31 @@ Do not instantiate multiple competing ExoPlayer instances.
 - Persist through Room.
 - Handle deleted tracks without crashing.
 - Avoid duplicate entries unless product behavior explicitly allows them.
+
+Smart auto-playlists (read-only, derived from play history and library data):
+- **Most Played**: top 50 tracks by play count, all time.
+- **Recently Played**: last 50 distinct tracks played, ordered by most recent.
+- **Recently Added**: tracks whose `dateAddedSeconds` falls within the last 30 days, up to 100 tracks.
+- These are virtual playlists — not stored in `playlist` table; generated by repository query.
+- Display them in the Playlists screen above user playlists with a distinct visual indicator.
+
+M3U import and export:
+- Import `.m3u` and `.m3u8` files via SAF file picker.
+- Parse `#EXTINF` lines for display name; match paths to known tracks by filename.
+- Tracks not found in the library are skipped; a warning is shown listing skipped entries.
+- Export any user playlist to an `.m3u8` file via SAF file save picker. Write absolute content URI paths.
+- Do not parse or write extended M3U attributes beyond `#EXTINF`. Keep the parser simple and correct.
+
+Save queue as playlist:
+- A single action on the Now Playing screen / queue view saves the current queue as a new named playlist.
+- Prompt the user for a name before saving.
+
+Track ratings:
+- Users may rate tracks 1–5 stars from the Now Playing screen or track context menu.
+- Ratings are stored in Room (`TrackRatingEntity(trackUri, rating, updatedAt)`).
+- Ratings are exposed through `LibraryRepository.observeRating(uri)` and `setRating(uri, rating)`.
+- A "Top Rated" smart collection (tracks rated 4+) is shown in the smart collections section.
+- Ratings are included in backup/restore.
 
 ### 5.6 Album artwork and metadata
 
@@ -392,21 +471,46 @@ Do not scrape lyrics from websites or implement online lyrics search in Version 
 - Do not read or record microphone input.
 - Do not claim exact audio waveform data if the chosen API only provides frequency bands/capture samples.
 
-### 5.10 Equalizer
+### 5.10 Equalizer, bass boost and virtualizer
 
-- Use Android audio effects (such as `Equalizer`) attached to the active playback audio session where supported.
-- Detect availability and supported band ranges.
-- Provide presets only when supported values can be mapped correctly.
+All three use Android audio effects attached to the active ExoPlayer audio session.
+
+Equalizer:
+- Use Android `Equalizer` audio effect where supported.
+- Detect available bands, frequency ranges and whether the effect is supported.
+- Provide presets only when supported values can be mapped correctly to the hardware effect.
 - Do not assume all devices expose the same number of bands or frequency ranges.
 - Handle effect creation/release and audio-session changes.
 - Explain unavailable effects in UI rather than crashing.
 - Avoid claiming a global system equalizer if the implementation is scoped to this app's audio session.
 
+EQ profiles:
+- A named EQ profile stores band gains as a list of `BandGain(bandIndex, gainMillibels)`.
+- Profile model: `EqProfile(id: String, name: String, bands: List<BandGain>, isBuiltIn: Boolean)`.
+- Built-in profiles (Flat, Rock, Pop, Classical, Jazz, Bass Boost, Vocal Clarity) are immutable constants defined in code, not stored in Room.
+- User-created profiles are stored in Room (`EqProfileEntity`) and can be renamed or deleted.
+- Active profile ID is persisted in DataStore as `PreferenceKeys.activeEqProfileId`.
+- The data model includes a `deviceBinding: String?` field (default null) for future per-device binding. V1 does not implement automatic switching; it stores the field for forward compatibility.
+- Write unit tests for EQ profile serialization and band gain mapping.
+
+Bass boost:
+- Use Android `BassBoost` audio effect where supported.
+- Expose a strength value (0–1000) through `EqualizerController`.
+- Detect availability; show unavailable state in UI.
+
+Virtualizer:
+- Use Android `Virtualizer` audio effect where supported.
+- Expose a strength value (0–1000) through `EqualizerController`.
+- Detect availability; show unavailable state in UI.
+
+All three effects share the `EqualizerController` and must be released and re-attached together on audio session changes. The session ID comes from `PlaybackController.audioSessionId`.
+
 ### 5.11 Sleep timer
 
-- User selects a duration.
+- User selects a duration (5 min, 10 min, 15 min, 30 min, 45 min, 60 min, custom).
 - Show remaining time.
 - Allow cancel.
+- Optional fade-out: if enabled, reduce playback volume linearly to zero over the last 30 seconds before expiry, then stop. Volume is restored to 100% if the timer is cancelled before it fires.
 - Stop playback at expiry and release/retain resources according to playback service lifecycle.
 - Use lifecycle-safe scheduling; do not rely on a UI coroutine that dies when the screen closes.
 - Persist timer state only if restart behavior is explicitly designed and tested.
@@ -415,12 +519,86 @@ Do not scrape lyrics from websites or implement online lyrics search in Version 
 
 Include:
 - Library rescan.
-- Selected folder management.
+- Selected folder management (add/remove SAF folders).
+- Excluded folder management (add/remove excluded paths).
 - Theme reset / theme management entry.
-- Playback behavior settings where implemented.
+- Playback behavior:
+  - Gapless playback toggle (default on).
+  - ReplayGain mode (Track gain / Album gain / Disabled).
+  - Playback speed (default 1.0×).
+  - End-of-queue behavior (Stop / no-op).
+  - Smart shuffle toggle.
 - Lyrics display options.
+- Sleep timer defaults (last-used duration, fade-out toggle).
+- Backup and restore.
 - Sleep timer access.
 - App version and basic about information.
+
+### 5.13 Now Playing screen: layouts and dynamic colors
+
+The Now Playing screen supports two selectable layout modes, stored in DataStore:
+
+- **Standard layout**: album artwork takes roughly one third of the screen height; controls and metadata below.
+- **Immersive layout**: album artwork fills the full screen width; controls overlay at the bottom with a translucent gradient.
+
+Dynamic album art colors:
+- When a track starts playing, extract a dominant palette swatch from the album artwork bitmap using the AndroidX `Palette` API.
+- Apply the dominant color as a local accent tint for the Now Playing screen only: seek bar color, play/pause button tint, background gradient.
+- Use `CompositionLocalProvider` with a `LocalPlayerColors` composition local to scope these colors to `PlayerScreen` without affecting the global skin.
+- If palette extraction fails or returns no swatch, fall back to the global skin's accent color without error.
+- `Palette` extraction must run on a background thread (IO dispatcher). Never call it on the main thread.
+- Do not apply dynamic colors to any screen other than `PlayerScreen`.
+
+### 5.14 Home screen widget
+
+Provide one home screen widget using Jetpack Glance:
+
+- **Compact 4×1 widget**: artwork thumbnail, track title, artist, play/pause button, skip-next button.
+- Widget state reflects the active playback session via `MediaController`.
+- Tapping the artwork or title opens the app to the Now Playing screen.
+- Widget displays an empty state when nothing is playing.
+- Widget does not store sensitive file paths in `RemoteViews` extras.
+- Add `Glance` to the version catalog as an integrator-approved dependency before widget implementation begins.
+
+### 5.15 Smart shuffle
+
+When shuffle is enabled, smart shuffle deprioritizes recently played tracks:
+- Maintain an in-memory set of recently shuffled track IDs within the current service session.
+- When selecting the next track, avoid picking from the recently-played set if alternatives exist.
+- The recently-played set resets when the user explicitly changes the queue or toggles shuffle off.
+- Do not persist this state across process death; it is a session-only quality-of-life feature.
+- If smart shuffle is disabled in settings, use standard random shuffle.
+
+### 5.16 Track ratings
+
+- Users may assign a star rating (1–5) to any track from the Now Playing screen or the track context menu.
+- Ratings are stored in `TrackRatingEntity(trackUri: String, rating: Int, updatedAt: Long)`.
+- Rating of 0 means unrated; unrated is the default.
+- `LibraryRepository` exposes `suspend fun setRating(uri: Uri, rating: Int)` and `fun observeRating(uri: Uri): Flow<Int>`.
+- A "Top Rated" smart collection (tracks rated 4 or 5) appears in the Playlists screen alongside other smart collections.
+- Ratings must survive app updates and be included in the backup file.
+
+### 5.17 Backup and restore
+
+Provide a manual backup-and-restore feature accessible from Settings:
+
+**Backup:**
+- Write a single `.moosich-backup.zip` file to a user-chosen location via SAF write picker.
+- Contents: `playlists.json`, `favorites.json`, `ratings.json`, `custom_skins.json`, `play_history.json`, `settings.json`, `manifest.json` (schema version, app version, timestamp).
+- Each JSON file is independently versioned (`"schemaVersion": 1`).
+- Serialize using Kotlin Serialization.
+
+**Restore:**
+- User selects a `.moosich-backup.zip` file via SAF open picker.
+- Validate the manifest schema version before writing any data.
+- Restore is additive by default: existing data is merged. Playlists with the same name and creation timestamp are skipped.
+- Provide a "Replace all" option that clears existing user data before restoring.
+- If any section fails to parse, skip it and report the failure; do not abort the full restore.
+
+**Constraints:**
+- No network access. Backup file stays on-device or in user-managed cloud storage (e.g. Google Drive via SAF).
+- No audio files are included in the backup. Only user metadata.
+- Do not log file contents or personal metadata during backup/restore.
 
 ---
 
@@ -428,7 +606,7 @@ Include:
 
 Use Room for persistent user data. MediaStore remains the source of truth for indexed device media; do not duplicate every MediaStore row in Room unless there is a demonstrated need for caching or user-specific metadata.
 
-Suggested logical models:
+### Track domain model
 
 ```kotlin
 data class Track(
@@ -436,7 +614,13 @@ data class Track(
     val uri: Uri,
     val title: String,
     val artist: String?,
+    val albumArtist: String?,
     val album: String?,
+    val genre: String?,
+    val composer: String?,
+    val year: Int?,
+    val trackNumber: Int?,
+    val discNumber: Int?,
     val durationMs: Long,
     val dateAddedSeconds: Long?,
     val albumId: Long?,
@@ -444,18 +628,27 @@ data class Track(
 )
 ```
 
-Room tables:
-- `PlaylistEntity`
-- `PlaylistTrackCrossRef` (include position)
-- `FavoriteEntity`
-- `PlayHistoryEntity`
-- `CustomSkinEntity`
-- Optional `MusicFolderEntity` for persisted SAF folder URIs
+Fields added over the original baseline: `albumArtist`, `genre`, `composer`, `year`, `trackNumber`, `discNumber`. These are read from MediaStore columns where available. Null means the tag is absent or unreadable. These fields are not stored in Room; they come from MediaStore at scan time.
+
+### Room tables
+
+| Table | Purpose | Key columns |
+|---|---|---|
+| `playlist` | User playlists | `id`, `name`, `created_at` |
+| `playlist_track_cross_ref` | Tracks in playlists with order | `playlist_id`, `track_uri`, `position` |
+| `favorite` | Favorited track URIs | `track_uri`, `added_at` |
+| `play_history` | Play events | `track_id` (soft), `track_uri` (durable), `played_at` |
+| `track_rating` | Star ratings per track | `track_uri`, `rating`, `updated_at` |
+| `custom_skin` | User-created skin JSON | `id`, `name`, `config_json`, `created_at` |
+| `eq_profile` | Named EQ profiles | `id`, `name`, `bands_json`, `device_binding` (nullable), `is_built_in` |
+| `music_folder` | SAF-granted folder URIs | `uri`, `granted_at` |
+| `excluded_folder` | Excluded folder paths | `path`, `excluded_at` |
 
 Important:
-- A MediaStore ID is not a permanent identity across all storage changes. Always retain/validate the content URI and handle missing items.
-- Use database migrations when schemas change. Do not use destructive migrations for user playlists/favorites/skins in production.
-- Define indexes and foreign keys where appropriate.
+- `playlist_track_cross_ref` uses `track_uri` (not `track_id`) as the durable reference. `track_id` from MediaStore can change after a rescan on some devices.
+- `play_history` stores both `track_id` (for fast aggregation) and `track_uri` (for durable identity). Use URI as the canonical key.
+- Use database migrations when schemas change. No destructive migrations for user playlists, favorites, ratings or skins in production.
+- Define indexes: `playlist_id` on `playlist_track_cross_ref`; `played_at` on `play_history`; `track_uri` on `track_rating`.
 - Keep database entities separate from UI models.
 
 ---
@@ -527,16 +720,25 @@ Reliability:
 - LRC parser (valid, invalid, offset, empty).
 - Skin serialization, validation and defaults.
 - Playlist ordering and duplicate rules.
-- Repository mapping.
-- Sleep timer logic.
-- Search/filter/sort logic.
+- Repository mapping (MediaStore row → `Track`, including new genre/year/trackNumber fields).
+- Sleep timer logic (start, cancel, expiry, fade-out volume ramp).
+- Search/filter/sort logic (all sort keys including genre).
+- ReplayGain tag parser (ID3v2 frame, Vorbis comment, MP4 user data; absent tags; malformed values).
+- EQ profile serialization (bands_json round-trip, missing field defaults, invalid gain clamping).
+- Smart auto-playlist queries (most played, recently played, recently added, top rated).
+- Backup/restore serialization (round-trip for each section; schema version migration; partial parse failure).
+- M3U parser (valid file, `#EXTINF` lines, empty file, missing tracks).
+- Track rating storage and retrieval.
+- Smart shuffle deprioritization logic.
 
 ### Instrumentation / integration tests
 - MediaStore permission states.
-- Room DAOs and migrations.
+- Room DAOs and migrations (all tables, including `eq_profile`, `excluded_folder`, `track_rating`).
 - SAF persisted permission behavior.
 - Playback controller/service integration.
 - Audio session/effect availability where testable.
+- Persistent queue state: write state, kill service, restart, verify restoration.
+- Backup/restore: write backup file, restore, verify Room state matches.
 
 ### Compose UI tests
 - Navigation.
@@ -546,6 +748,8 @@ Reliability:
 - Player controls.
 - Theme selection and persistence.
 - Playlist creation flow.
+- Dynamic player color theming (verify PlayerScreen uses palette color when artwork has a dominant swatch).
+- Widget renders correct playback state.
 
 ### Manual device tests
 - At least one Android 6–12 device/emulator where practical.
@@ -557,6 +761,9 @@ Reliability:
 - Audio focus interruption.
 - Device with no equalizer/visualizer support.
 - Large library and missing/corrupt files.
+- Gapless transition between two tracks (live album with no silence between tracks).
+- ReplayGain: track with known gain tag; verify volume change is audible and correct direction.
+- Backup file created; app uninstalled; reinstalled; backup restored; playlists present.
 
 ---
 
@@ -568,21 +775,41 @@ Version 1 is not complete until all applicable checks pass:
 - [ ] App installs and launches on supported Android versions.
 - [ ] Permission flows work and denial does not crash.
 - [ ] MediaStore scan discovers local audio.
+- [ ] Genre browsing works and displays correctly grouped tracks.
+- [ ] Folder exclusion hides excluded audio from library.
+- [ ] Automatic library update fires when files change without manual rescan.
 - [ ] SAF folder selection persists and can be revoked safely.
-- [ ] Song list, search and sorting work.
+- [ ] Song list, search and sorting work (all sort keys including genre).
 - [ ] MP3 playback, seek, next and previous work.
+- [ ] Gapless playback: two consecutive tracks with no silence transition without audible gap.
+- [ ] Playback speed change applies correctly with pitch correction.
+- [ ] ReplayGain gain is applied for a track with a known gain tag.
 - [ ] Queue, shuffle and repeat work.
+- [ ] Smart shuffle deprioritizes recently played tracks.
+- [ ] Queue and position restored after force-stop and relaunch.
+- [ ] Stop-after-current-track stops at end of track without affecting queue.
 - [ ] Background playback continues with screen locked.
 - [ ] Notification and lock-screen controls work.
 - [ ] Audio focus and headphone disconnect are handled.
 - [ ] Artwork and metadata show when available.
+- [ ] Dynamic player colors change with album artwork.
+- [ ] Both Now Playing layouts selectable and functional.
+- [ ] Home screen widget shows current track and responds to play/pause.
 - [ ] Playlists and favorites persist.
+- [ ] Smart auto-playlists (Most Played, Recently Played, Recently Added, Top Rated) populate correctly.
+- [ ] M3U export creates a readable file; M3U import recreates the playlist.
+- [ ] Save-queue-as-playlist works.
+- [ ] Track ratings save and are reflected in Top Rated collection.
+- [ ] Backup file created successfully via SAF.
+- [ ] Backup restored successfully: playlists, favorites and ratings are present after restore.
 - [ ] Default AMOLED theme works.
 - [ ] Presets and custom skins persist across restart.
 - [ ] Lyrics/LRC parsing and display work.
+- [ ] Full-screen lyrics view works.
 - [ ] Visualizer works or gracefully falls back.
-- [ ] Equalizer works where supported or explains unavailability.
-- [ ] Sleep timer stops playback correctly.
+- [ ] Equalizer, bass boost and virtualizer work where supported or explain unavailability.
+- [ ] EQ profile saves and loads correctly.
+- [ ] Sleep timer stops playback correctly; fade-out reduces volume before stopping.
 - [ ] No known critical crashes or data-loss issues.
 - [ ] README contains setup, build and test instructions.
 

@@ -186,10 +186,160 @@ Per the project specification. This covers the large majority of active Android 
 
 ## Unresolved decisions
 
+| ID | Question | Blocking task | Resolution |
+|---|---|---|---|
+| U-001 | Confirm Coil version and add to version catalog before MH-009 starts | MH-009 | **Resolved — see D-009 (updated).** Use `io.coil-kt:coil-compose:2.x` (latest stable 2.x at project creation). Integrator adds to version catalog in MH-001. |
+| U-002 | Decide whether `PlayHistoryEntity` stores track URI, track ID, or both | MH-007 | **Resolved — see D-005 (updated).** Store both. `track_uri` is the durable canonical key. `track_id` is a soft reference for fast aggregation. Smart-playlist queries group by URI; ID is used as a cache hint only. |
+| U-003 | Confirm whether `MediaController` connection management lives in `AppViewModel` or a dedicated `PlaybackConnectionManager` | MH-010 | **Resolved — see D-015.** Connection is managed in `AppViewModel`. It is established once at app startup and held for the app lifecycle. ViewModels that need playback state collect from `PlaybackRepository`, which is backed by this single connection. |
+| U-004 | Decide whether `MiniPlayer` state comes from `AppViewModel` or is injected per-screen | MH-008 | **Resolved — see D-015.** `MiniPlayer` reads `PlaybackState` from `AppViewModel.playbackState: StateFlow<PlaybackState>`, which `AppViewModel` obtains from `PlaybackRepository`. Feature ViewModels do not duplicate this state. |
+| U-005 | Confirm target SDK value and foreground service type declaration required for Media3 | MH-001, MH-005 | **Resolved — see D-016.** Target SDK is set to the current stable Play-required target at the time of release (integrator confirms during MH-001). For target SDK 34+, the manifest must declare `android:foregroundServiceType="mediaPlayback"` on the `MoosicHPlaybackService` declaration. Agent B writes this to `MANIFEST_ADDITIONS.md`; integrator applies it. |
+
+---
+
+## D-015 — MediaController connection owned by AppViewModel; MiniPlayer state from AppViewModel
+
+**Date:** 2026-12-17  
+**Status:** Accepted  
+**Decision:** `AppViewModel` creates the `MediaController` via `MediaController.Builder(context, sessionToken).buildAsync()` and holds it for the application lifetime. It wraps the controller in `PlaybackRepositoryImpl` and exposes `playbackState: StateFlow<PlaybackState>`. `MiniPlayer` and all playback-related feature ViewModels collect from `PlaybackRepository` through their own constructors — they do not hold `MediaController` directly.
+
+**Rationale:**  
+Resolves U-003 and U-004. Centralizing the connection in `AppViewModel` avoids multiple connection attempts, ensures the connection is ready before any screen renders, and gives `MiniPlayer` access to live state without requiring each screen to establish its own controller connection. `AppViewModel` is scoped to the activity and survives configuration changes, making it the correct owner.
+
+**Trade-offs accepted:**  
+- `AppViewModel` has a cross-cutting concern (playback connection + skin state). It is the composition root ViewModel, so this is acceptable.  
+- If the connection drops (service dies and restarts), `AppViewModel` must handle reconnection. The service lifecycle and `MediaController.Listener.onDisconnected()` must be monitored and reconnection attempted.
+
+---
+
+## D-016 — Target SDK and foreground service type for Media3
+
+**Date:** 2026-12-17  
+**Status:** Accepted  
+**Decision:** Target SDK is set to the current stable Google Play requirement at build time (integrator confirms in MH-001). The `MoosicHPlaybackService` manifest declaration must include `android:foregroundServiceType="mediaPlayback"` for target SDK ≥ 34, as required by Android 14+. Agent B documents this in `MANIFEST_ADDITIONS.md`; integrator applies it.
+
+**Rationale:**  
+Android 14 (API 34) requires apps targeting SDK 34 or higher to specify `foregroundServiceType` in the manifest for foreground services. Missing this declaration causes a `SecurityException` at runtime. Media3's `MediaSessionService` requires `mediaPlayback` as the type. Resolves U-005.
+
+---
+
+## D-017 — Queue implemented as MediaItem list; gapless is a consequence of architecture
+
+**Date:** 2026-12-17  
+**Status:** Accepted  
+**Decision:** `QueueManager` always passes the full track list to ExoPlayer via `setMediaItems(items, startIndex, startPositionMs)`. It never calls `prepare()` or `setMediaItem()` (singular) on individual tracks mid-queue. When the queue is modified (add, remove, reorder), `QueueManager` rebuilds the `MediaItem` list and calls `setMediaItems()` with the current window index and position preserved.
+
+**Rationale:**  
+ExoPlayer achieves gapless playback by pre-buffering the next `MediaItem` in the playlist. This only works when items are queued as a list; sequential per-track `prepare()` calls clear the buffer and insert silence. Making gapless a consequence of the queue architecture (rather than a separate feature) means it cannot accidentally be broken by queue-management code.
+
+**Constraint:** This approach means every queue modification triggers a `setMediaItems()` call. For large queues (1000+ tracks), this may have a small performance cost as ExoPlayer rebuilds its internal playlist. This is acceptable for V1; optimize later if profiling reveals a problem.
+
+---
+
+## D-018 — ReplayGain via custom AudioProcessor in the ExoPlayer render chain
+
+**Date:** 2026-12-17  
+**Status:** Accepted  
+**Decision:** `ReplayGainProcessor` implements `AudioProcessor` and is registered in the `DefaultRenderersFactory` audio processor chain before the standard EQ effects. The signal chain order is: source → `ReplayGainProcessor` → standard platform EQ effects → output. The processor receives a per-track gain value (float, in dB) which is set by the playback service when a new `MediaItem` begins.
+
+**Rationale:**  
+ExoPlayer provides no built-in ReplayGain support. A custom `AudioProcessor` is the correct extension point; it is explicitly designed for per-sample amplitude transformations. The processor is stateless except for the current gain value, so it is safe to update between tracks. The gain must be applied before EQ to match the standard signal chain convention (normalize, then equalize).
+
+**Implementation notes:**  
+- Tag reading: use `MediaMetadataRetriever` for ID3v2 (`REPLAYGAIN_TRACK_GAIN` frame in MP3), Vorbis comments (FLAC/OGG), and MP4 user data. If tags are absent or malformed, apply 0 dB (no change).
+- Mode (TRACK / ALBUM / DISABLED) is read from DataStore; default is TRACK.
+- The processor applies: `sample * 10^(gainDb / 20)` per sample.
+- Maximum gain is clamped at +12 dB to prevent clipping.
+
+---
+
+## D-019 — Dynamic player colors scoped to PlayerScreen via CompositionLocal
+
+**Date:** 2026-12-17  
+**Status:** Accepted  
+**Decision:** `LocalPlayerColors` is a `CompositionLocal<PlayerColors?>` (nullable; null means use global skin). `PlayerScreen` extracts a palette from the current track's artwork on a background coroutine and provides the result via `CompositionLocalProvider`. No other screen reads `LocalPlayerColors`. Global screens continue to read `MaterialTheme.colorScheme.*` exclusively.
+
+**Rationale:**  
+The global `MoosicHTheme` applies the active skin everywhere. Dynamic colors must not affect navigation bar colors, bottom bar or other screens — they are specific to the Now Playing experience. `CompositionLocal` is the correct Compose mechanism for per-subtree overrides without prop-drilling. Using nullable `PlayerColors?` means a null check at the call site is explicit, preventing accidental propagation to callers that did not opt in.
+
+**Dependency added:** `androidx.palette:palette-ktx` must be added to the version catalog by the integrator before MH-010 begins.
+
+---
+
+## D-020 — EQ profile data model includes deviceBinding for future compatibility
+
+**Date:** 2026-12-17  
+**Status:** Accepted  
+**Decision:** `EqProfile` includes `deviceBinding: String? = null`. V1 ignores this field entirely — there is no automatic profile switching. The field is serialized to `eq_profile.device_binding` in Room. When a future task implements per-device switching, it queries `EqProfileDao` by `deviceBinding = currentOutputDeviceId` without requiring a schema migration.
+
+**Rationale:**  
+Per-device EQ switching is a highly requested feature (Musicolet's most praised feature). Including the binding field in the schema now costs nothing. Adding it later requires a Room migration and renegotiation of the integrator-owned schema. This is the correct forward-compatibility decision.
+
+**What is explicitly not built in V1:**  
+- No `AudioManager` output-device change listener.  
+- No automatic profile lookup by device.  
+- No UI for binding a profile to a device.
+
+---
+
+## D-021 — Backup format is a versioned zip with independent JSON sections
+
+**Date:** 2026-12-17  
+**Status:** Accepted  
+**Decision:** Backup is a `.zip` file containing individually versioned JSON files plus a `manifest.json`. Each section is independently parseable. If one section fails, others are still restored. The zip is written to / read from a user-chosen location via SAF.
+
+**Rationale:**  
+A single monolithic JSON file would cause total restore failure if any field is malformed. Independent sections with their own schema versions allow graceful partial restoration and future-proof schema evolution. SAF ensures the app never needs broad storage permission to write the backup.
+
+**Constraint:** Backup does not include audio files. It only preserves user metadata. This must be clearly communicated in the UI ("Your music files are not included. This backup saves playlists, favorites, ratings, skins and settings.").
+
+---
+
+## D-022 — playlist_track_cross_ref uses track_uri as the durable reference
+
+**Date:** 2026-12-17  
+**Status:** Accepted (supersedes the note in D-005 regarding U-002)  
+**Decision:** The `playlist_track_cross_ref` table uses `track_uri: String` (the content URI string) as the reference column, not `track_id: Long`. The old `track_id` column is retained as a soft reference for display/lookup but is not the join key.
+
+**Rationale:**  
+MediaStore track IDs can change on re-index after storage changes (SD card removal, file system operations). The content URI is more stable. Using URI as the reference ensures playlists survive re-scans that reassign IDs. URI comparison is a string comparison, which is slightly slower than integer comparison, but the number of tracks in a playlist is small enough that this is never a bottleneck.
+
+**Impact on MH-007:** `PlaylistTrackCrossRef` entity has a `trackUri: String` primary key (composite with `playlistId`). `PlaylistRepositoryImpl.removeTrackFromPlaylist()` takes `trackUri: String`, not `trackId: Long`.
+
+---
+
+## D-023 — Jetpack Glance for home screen widget; approved dependency
+
+**Date:** 2026-12-17  
+**Status:** Accepted  
+**Decision:** The home screen widget is built with `androidx.glance:glance-appwidget`. This is an approved dependency that must be added to `gradle/libs.versions.toml` by the integrator before MH-025 begins.
+
+**Rationale:**  
+Glance wraps the `AppWidget` / `RemoteViews` API in a Compose-like DSL, reducing boilerplate significantly. It is the current Android-recommended approach for Compose-based widgets. The alternative (raw `RemoteViews`) is more verbose and inconsistent with the rest of the Compose codebase.
+
+**Glance constraints that agents must respect:**  
+- Only Glance composables (`Row`, `Column`, `Text`, `Image`, `Button`, `Box`, `Spacer`) — no arbitrary Jetpack Compose UI.  
+- No `remember`, `LaunchedEffect`, `collectAsState` — these are Compose runtime APIs not available in Glance.  
+- Widget state must come through `GlanceAppWidgetManager.updateAll()` with an `ActionCallback` or `update()` calls, not direct state flow collection.
+
+---
+
+## D-024 — SmartShuffleManager is in-memory, session-scoped, non-persistent
+
+**Date:** 2026-12-17  
+**Status:** Accepted  
+**Decision:** `SmartShuffleManager` maintains an in-memory `LinkedHashSet<String>` of recently played track URIs in the current service session. Maximum set size: 100 entries. Oldest entry removed when the limit is reached. The set is cleared when the user replaces the queue, toggles shuffle off, or when the service is destroyed. It is not written to DataStore or Room.
+
+**Rationale:**  
+Smart shuffle is a session-quality-of-life feature. Users expect their current listening session to avoid repeats — not to remember across app restarts. Making it persistent would add complexity (the set needs to age out, reconcile with deleted tracks, etc.) that is not proportionate to the benefit. If users want persistent "already heard" tracking, that is a different, more complex feature (scrobbling/history-based shuffle) that is out of scope for V1.
+
+---
+
+## New unresolved decisions
+
 | ID | Question | Blocking task |
 |---|---|---|
-| U-001 | Confirm Coil version and add to version catalog before MH-009 starts | MH-009 |
-| U-002 | Decide whether `PlayHistoryEntity` stores track URI, track ID, or both (see D-005) | MH-007 |
-| U-003 | Confirm whether `MediaController` connection management lives in `AppViewModel` or a dedicated `PlaybackConnectionManager`; either choice must be documented before MH-010 | MH-010 |
-| U-004 | Decide whether `MiniPlayer` state comes from `AppViewModel` (which observes `PlaybackRepository`) or is injected per-screen; needed before MH-008 | MH-008 |
-| U-005 | Confirm target SDK value and foreground service type declaration required for Media3 on that target SDK | MH-001, MH-005 |
+| U-006 | Confirm `androidx.palette:palette-ktx` version for version catalog; must be added before MH-010 | MH-010 |
+| U-007 | Confirm `androidx.glance:glance-appwidget` version for version catalog; must be added before MH-025 | MH-025 |
+| U-008 | ReplayGain tag reading: `MediaMetadataRetriever` does not expose ReplayGain tags natively on all Android versions. Confirm whether Agent B should use `MediaMetadataRetriever.extractMetadata(METADATA_KEY_REPLAYGAIN_TRACK_GAIN)` where available, or parse tags manually using a lightweight bundled reader. If manual parsing is required, integrator must approve the dependency or the approach before MH-005 begins. | MH-005 |
+| U-009 | M3U export: content URIs (`content://media/external/audio/media/123`) written to M3U files are not portable across devices or after re-index. Decide whether to write the last path segment (filename only), the relative path from MediaStore, or the full content URI. Full content URI is safest for same-device import; relative path is more portable. Must decide before MH-022 begins. | MH-022 |
+| U-010 | Backup zip write: Android's `java.util.zip.ZipOutputStream` over a SAF `OutputStream` has a known issue with large files on some API levels (write buffer overflow). Confirm whether this is acceptable for V1 scope (backup files are small — only metadata) or whether a workaround is needed. | MH-029 |

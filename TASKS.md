@@ -62,11 +62,13 @@ README.md
 | Depends on | MH-001 |
 
 **Scope:**
-- Create all domain model files listed in ARCHITECTURE.md §4.
-- Create all repository interface files listed in ARCHITECTURE.md §4.4.
-- Create `PlaybackController` interface (ARCHITECTURE.md §4.5).
-- Create `AppDestination` entries for all five bottom-nav routes and the additional routes in ARCHITECTURE.md §5.
+- Create all domain model files listed in ARCHITECTURE.md §4, including updated `Track` (with `genre`, `albumArtist`, `composer`, `year`, `trackNumber`, `discNumber`), `PlaybackState` (with `audioSessionId`, `playbackSpeed`, `smartShuffleEnabled`, `stopAfterCurrent`, `currentQueueIndex`), `EqProfile`, `BandGain`, `PlayerColors`.
+- Create all repository interface files listed in ARCHITECTURE.md §4.4, including updated `LibraryRepository` (genre, exclusion, rating), updated `PlaybackRepository` (speed, smart shuffle, stop-after-current, queue persistence), updated `PlaylistRepository` (smart playlists, M3U, save-queue), and new `EqRepository`.
+- Create `PlaybackController` interface (ARCHITECTURE.md §4.5), including `audioSessionId`, `setPlaybackSpeed`, `setSmartShuffleEnabled`, `setStopAfterCurrent`.
+- Create `LocalPlayerColors.kt` with `PlayerColors` data class and `LocalPlayerColors` composition local.
+- Create `AppDestination` entries for all five bottom-nav routes and the additional routes in ARCHITECTURE.md §5, including the new `library/genres/{genreName}` route.
 - Create `MoosicHTheme.kt` stub (empty Material 3 theme, no skin logic yet).
+- Create `PreferenceKeys` object with all keys listed in ARCHITECTURE.md §18.
 - Compile-verify all contracts: `./gradlew :app:compileDebugKotlin`.
 
 **Owned files:**
@@ -77,12 +79,16 @@ app/src/main/java/com/moosich/player/domain/model/PlaybackState.kt
 app/src/main/java/com/moosich/player/domain/model/Queue.kt
 app/src/main/java/com/moosich/player/domain/model/Playlist.kt
 app/src/main/java/com/moosich/player/domain/model/SleepTimer.kt
+app/src/main/java/com/moosich/player/domain/model/EqProfile.kt
+app/src/main/java/com/moosich/player/domain/model/PlayerColors.kt
 app/src/main/java/com/moosich/player/domain/repository/LibraryRepository.kt
 app/src/main/java/com/moosich/player/domain/repository/PlaybackRepository.kt
 app/src/main/java/com/moosich/player/domain/repository/PlaylistRepository.kt
 app/src/main/java/com/moosich/player/domain/repository/SkinRepository.kt
+app/src/main/java/com/moosich/player/domain/repository/EqRepository.kt
 app/src/main/java/com/moosich/player/playback/controller/PlaybackController.kt
 app/src/main/java/com/moosich/player/core/designsystem/theme/MoosicHTheme.kt
+app/src/main/java/com/moosich/player/core/designsystem/theme/LocalPlayerColors.kt
 app/src/main/java/com/moosich/player/app/AppDestination.kt
 app/src/main/java/com/moosich/player/app/AppNavHost.kt
 ```
@@ -90,8 +96,12 @@ app/src/main/java/com/moosich/player/app/AppNavHost.kt
 **Acceptance criteria:**
 - All model and interface files compile without errors.
 - No implementation code present — interfaces only.
-- All five bottom-nav destinations and the additional routes are declared in `AppDestination`.
+- `Track` includes all new metadata fields; all are nullable.
+- `PlaybackState` includes `audioSessionId`, `playbackSpeed`, `smartShuffleEnabled`, `stopAfterCurrent`.
+- `PlaybackController` interface includes `setPlaybackSpeed`, `setSmartShuffleEnabled`, `setStopAfterCurrent`.
+- All five bottom-nav destinations, the genre route and other additional routes are declared in `AppDestination`.
 - `MoosicHTheme` wraps `MaterialTheme` and app displays with a default Material 3 theme.
+- `PreferenceKeys` object compiles with all keys from ARCHITECTURE.md §18.
 
 ---
 
@@ -111,11 +121,14 @@ app/src/main/java/com/moosich/player/app/AppNavHost.kt
 
 **Scope:**
 - Implement `MediaStoreSource`: query `MediaStore.Audio.Media` using the correct permission for the running Android version.
-- Use only required columns: ID, URI, title, artist, album, duration, date added, album ID, album art URI.
+- Query columns: ID, URI, title, artist, album artist, album, genre (API 30+ directly; pre-API 30 via `MediaStore.Audio.Genres`), composer, year, track number, disc number, duration, date added, album ID, album art URI.
 - Run query on an IO dispatcher; never on main thread.
 - Handle: permission not granted, permission permanently denied, no results, query failure.
 - Return `List<Track>` mapped through `TrackMapper`.
-- Write unit tests for `TrackMapper` using fake cursor data.
+- Apply folder exclusion: before returning, filter out tracks whose URI path starts with any path in the `ExcludedFolderDao` list.
+- Register a `ContentObserver` on `MediaStore.Audio.Media.EXTERNAL_CONTENT_URI` and emit a debounced (500 ms) re-scan signal when changes are detected. The observer must be unregistered when the source is no longer used.
+- On first successful scan, check if any tracks originate from known system paths (`Notifications/`, `Ringtones/`, `Alarms/`, `WhatsApp/`). If so, include a `suggestedExclusions: List<String>` in the scan result for the UI to offer as exclusion suggestions.
+- Write unit tests for `TrackMapper` using fake cursor data, covering all new fields.
 
 **Owned files:**
 ```
@@ -126,8 +139,11 @@ app/src/test/java/com/moosich/player/data/mapper/TrackMapperTest.kt
 
 **Acceptance criteria:**
 - Returns mapped `Track` list on a device/emulator with audio files.
+- `genre`, `year`, `trackNumber` are populated when available in tags.
 - Returns an appropriate error/empty result when permission is denied.
-- `TrackMapper` unit tests pass for valid row, missing optional fields and null values.
+- `TrackMapper` unit tests pass for valid row, missing optional fields, null values and all new fields.
+- Content observer fires a debounced re-scan when a file is added to the device.
+- Tracks in excluded folders do not appear in the result list.
 - No main-thread I/O.
 
 **Test command:**
@@ -176,15 +192,22 @@ app/src/main/java/com/moosich/player/data/local/database/dao/MusicFolderDao.kt
 
 **Scope:**
 - Implement `MoosicHPlaybackService` extending `MediaSessionService`.
-- Create exactly one `ExoPlayer` instance inside the service.
+- Create exactly one `ExoPlayer` instance inside the service. Build it with a custom `DefaultRenderersFactory` that inserts `ReplayGainProcessor` into the audio processor chain before EQ effects.
 - Implement `PlaybackController` interface backed by a `MediaController` / session connection.
-- Expose `StateFlow<PlaybackState>` from the controller.
-- Implement: play, pause, resume, seek, next, previous, shuffle, repeat modes.
-- Implement queue operations: add, remove, reorder.
+- Expose `StateFlow<PlaybackState>` from the controller, including `audioSessionId`.
+- Implement queue using `setMediaItems()` with the full list — never sequential per-track `prepare()`. This is what enables gapless playback.
+- Implement: play, pause, resume, seek, next, previous, shuffle, smart shuffle, repeat modes.
+- Implement `setPlaybackSpeed(speed: Float)` via `ExoPlayer.setPlaybackParameters(PlaybackParameters(speed, 1.0f))`.
+- Implement `setStopAfterCurrent(stop: Boolean)`: when true, the service adds a one-shot `Player.Listener` that calls `pause()` when the current media item transition fires.
+- Implement queue operations: add, remove, reorder (all via `setMediaItems()` rebuild with current position retained).
+- Implement `SmartShuffleManager` as an in-memory session-only shuffle bias.
+- Implement `ReplayGainProcessor`: reads per-track replay gain from `MediaMetadataRetriever` or embedded tag parsing; applies dB-to-linear gain factor to PCM samples. Mode (TRACK / ALBUM / DISABLED) read from `AppPreferencesDataStore`.
+- Implement persistent queue state: on `onMediaItemTransition`, `onPlaybackStateChanged` and queue-modification events, write to DataStore (debounced 1 s). On `onCreate`, attempt to restore from DataStore before creating `MediaSession`.
 - Handle audio focus (request and abandon).
 - Handle becoming-noisy (headphone disconnect).
 - Handle deleted/unavailable media URIs without crashing playback.
 - Release all resources on service destroy.
+- Expose `audioSessionId` changes via `ExoPlayer.AudioSessionIdListener`; update `PlaybackState.audioSessionId` on change.
 - Declare required foreground service and media service manifest entries — but do not edit `AndroidManifest.xml` directly. Write the required entries as a comment block in a `MANIFEST_ADDITIONS.md` file for the integrator to apply.
 
 **Owned files:**
@@ -192,19 +215,36 @@ app/src/main/java/com/moosich/player/data/local/database/dao/MusicFolderDao.kt
 app/src/main/java/com/moosich/player/playback/service/MoosicHPlaybackService.kt
 app/src/main/java/com/moosich/player/playback/controller/PlaybackControllerImpl.kt
 app/src/main/java/com/moosich/player/playback/queue/QueueManager.kt
+app/src/main/java/com/moosich/player/playback/audio/ReplayGainProcessor.kt
+app/src/main/java/com/moosich/player/playback/audio/SmartShuffleManager.kt
 app/src/main/java/com/moosich/player/data/repository/PlaybackRepositoryImpl.kt
+app/src/test/java/com/moosich/player/playback/audio/ReplayGainProcessorTest.kt
+app/src/test/java/com/moosich/player/playback/audio/SmartShuffleManagerTest.kt
 MANIFEST_ADDITIONS.md
 ```
 
 **Acceptance criteria:**
 - Audio plays, pauses and seeks correctly.
+- Gapless: two consecutive tracks transition without silence gap (verified manually with a live album).
+- Playback speed 1.5× applied correctly with no pitch change.
+- ReplayGain: track with `REPLAYGAIN_TRACK_GAIN = -6 dB` plays at noticeably lower volume than without gain.
+- Stop-after-current stops at end of current track without stopping mid-track.
+- Queue state restored after service process kill and relaunch.
 - Playback continues with the screen locked and app backgrounded.
 - Notification and lock-screen controls appear and function.
-- `PlaybackState` reflects actual player state.
+- `PlaybackState.audioSessionId` is non-zero when playing.
 - Audio focus interruption (phone call) pauses playback and resumes after.
 - Headphone disconnect pauses playback.
 - No second ExoPlayer instance is created anywhere.
 - All resources released cleanly on service stop.
+- `ReplayGainProcessor` unit tests pass for 0 dB, +3 dB, -6 dB gain and absent tag.
+- `SmartShuffleManager` unit tests pass: deprioritizes recent tracks, resets on queue change.
+
+**Test commands:**
+```
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.playback.audio.ReplayGainProcessorTest"
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.playback.audio.SmartShuffleManagerTest"
+```
 
 ---
 
@@ -217,13 +257,15 @@ MANIFEST_ADDITIONS.md
 | Depends on | MH-003, MH-004 |
 
 **Scope:**
-- Implement `LibraryRepositoryImpl` satisfying `LibraryRepository`.
+- Implement `LibraryRepositoryImpl` satisfying the full `LibraryRepository` interface.
 - Compose `MediaStoreSource` and `SafFolderSource` into a single observable track list.
-- Implement `observeAlbums()` and `observeArtists()` by grouping tracks.
-- Implement `search(query)`: title, artist and album match, case-insensitive, debounced upstream if appropriate.
+- Implement `observeAlbums()`, `observeArtists()` and `observeGenres()` by grouping tracks.
+- Implement `search(query)`: title, artist, album and genre match, case-insensitive.
 - Implement `scan()` to trigger a fresh MediaStore query.
 - Implement folder add/remove delegating to `SafFolderSource` / DAO.
-- Write unit tests for search and sort logic using fake track lists.
+- Implement `observeExcludedFolders()`, `addExcludedFolder()` and `removeExcludedFolder()` via `ExcludedFolderDao`.
+- Implement `observeRating()` and `setRating()` via `TrackRatingDao`.
+- Write unit tests for search, sort and genre-grouping logic using fake track lists.
 
 **Owned files:**
 ```
@@ -232,10 +274,12 @@ app/src/test/java/com/moosich/player/data/repository/LibraryRepositoryImplTest.k
 ```
 
 **Acceptance criteria:**
-- `observeTracks()` emits combined MediaStore + SAF tracks.
+- `observeTracks()` emits combined MediaStore + SAF tracks, with excluded folders filtered out.
 - `search("query")` returns correct filtered list; empty query returns all tracks.
-- `observeAlbums()` groups correctly with no duplicate album entries for different tracks.
-- Repository unit tests pass for search, sort (by title, artist, album, date added, duration) and empty-library case.
+- `observeGenres()` groups tracks by genre; tracks with null genre appear in an "Unknown" group.
+- `observeAlbums()` groups correctly with no duplicates.
+- Rating set via `setRating()` is returned by `observeRating()` on the same URI.
+- Repository unit tests pass for search, sort (all keys including genre), exclusion filter and empty-library cases.
 
 **Test command:**
 ```
@@ -253,13 +297,15 @@ app/src/test/java/com/moosich/player/data/repository/LibraryRepositoryImplTest.k
 | Depends on | MH-002 |
 
 **Scope:**
-- Define all Room entities listed in ARCHITECTURE.md §9.
-- Implement all DAOs: `PlaylistDao`, `FavoriteDao`, `PlayHistoryDao`, `CustomSkinDao`.
+- Define all Room entities listed in ARCHITECTURE.md §9: `PlaylistEntity`, `PlaylistTrackCrossRef` (using `track_uri`), `FavoriteEntity` (using `track_uri`), `PlayHistoryEntity` (both `track_id` and `track_uri`), `CustomSkinEntity`, `MusicFolderEntity`, `EqProfileEntity`, `TrackRatingEntity`, `ExcludedFolderEntity`.
+- Implement all DAOs: `PlaylistDao`, `FavoriteDao`, `PlayHistoryDao`, `CustomSkinDao`, `EqProfileDao`, `TrackRatingDao`, `ExcludedFolderDao`, `MusicFolderDao`.
 - Implement `MoosicHDatabase` with schema version 1 and an empty migration strategy comment.
-- Implement `PlaylistRepositoryImpl` satisfying `PlaylistRepository`.
+- Implement `PlaylistRepositoryImpl` satisfying the full `PlaylistRepository` interface, including smart auto-playlists queries and M3U import/export stub (M3U parsing logic lives in MH-022; this task wires it in).
 - Implement `SkinRepositoryImpl` satisfying `SkinRepository` including built-in presets.
-- Implement `AppPreferencesDataStore` for DataStore-backed preferences (active skin ID, folder list).
+- Implement `EqRepositoryImpl` satisfying `EqRepository` including built-in profiles (Flat, Rock, Pop, Classical, Jazz, Bass Boost, Vocal Clarity).
+- Implement `AppPreferencesDataStore` with all keys from `PreferenceKeys` (ARCHITECTURE.md §18).
 - Write instrumentation tests for each DAO covering insert, query, update and delete.
+- Write unit tests for `EqProfileMapper` round-trip (bands JSON) and `SkinMapper` round-trip.
 
 **Owned files:**
 ```
@@ -269,30 +315,50 @@ app/src/main/java/com/moosich/player/data/local/database/entity/PlaylistTrackCro
 app/src/main/java/com/moosich/player/data/local/database/entity/FavoriteEntity.kt
 app/src/main/java/com/moosich/player/data/local/database/entity/PlayHistoryEntity.kt
 app/src/main/java/com/moosich/player/data/local/database/entity/CustomSkinEntity.kt
+app/src/main/java/com/moosich/player/data/local/database/entity/MusicFolderEntity.kt
+app/src/main/java/com/moosich/player/data/local/database/entity/EqProfileEntity.kt
+app/src/main/java/com/moosich/player/data/local/database/entity/TrackRatingEntity.kt
+app/src/main/java/com/moosich/player/data/local/database/entity/ExcludedFolderEntity.kt
 app/src/main/java/com/moosich/player/data/local/database/dao/PlaylistDao.kt
 app/src/main/java/com/moosich/player/data/local/database/dao/FavoriteDao.kt
 app/src/main/java/com/moosich/player/data/local/database/dao/PlayHistoryDao.kt
 app/src/main/java/com/moosich/player/data/local/database/dao/CustomSkinDao.kt
+app/src/main/java/com/moosich/player/data/local/database/dao/EqProfileDao.kt
+app/src/main/java/com/moosich/player/data/local/database/dao/TrackRatingDao.kt
+app/src/main/java/com/moosich/player/data/local/database/dao/ExcludedFolderDao.kt
+app/src/main/java/com/moosich/player/data/local/database/dao/MusicFolderDao.kt
 app/src/main/java/com/moosich/player/data/local/datastore/AppPreferencesDataStore.kt
 app/src/main/java/com/moosich/player/data/mapper/PlaylistMapper.kt
 app/src/main/java/com/moosich/player/data/mapper/SkinMapper.kt
+app/src/main/java/com/moosich/player/data/mapper/EqProfileMapper.kt
 app/src/main/java/com/moosich/player/data/repository/PlaylistRepositoryImpl.kt
 app/src/main/java/com/moosich/player/data/repository/SkinRepositoryImpl.kt
+app/src/main/java/com/moosich/player/data/repository/EqRepositoryImpl.kt
 app/src/androidTest/java/com/moosich/player/data/local/database/PlaylistDaoTest.kt
 app/src/androidTest/java/com/moosich/player/data/local/database/FavoriteDaoTest.kt
 app/src/androidTest/java/com/moosich/player/data/local/database/CustomSkinDaoTest.kt
+app/src/androidTest/java/com/moosich/player/data/local/database/EqProfileDaoTest.kt
+app/src/androidTest/java/com/moosich/player/data/local/database/TrackRatingDaoTest.kt
+app/src/test/java/com/moosich/player/data/mapper/SkinMapperTest.kt
+app/src/test/java/com/moosich/player/data/mapper/EqProfileMapperTest.kt
 ```
 
 **Acceptance criteria:**
 - All DAOs pass instrumentation insert/query/update/delete tests.
-- `PlaylistRepositoryImpl` preserves track order and handles duplicate-add correctly.
+- `PlaylistRepositoryImpl` preserves track order using `track_uri` as the durable reference.
+- Smart auto-playlist queries (`observeMostPlayed`, `observeRecentlyPlayed`, `observeRecentlyAdded`, `observeTopRated`) return correctly sorted, non-empty results when history/rating data exists.
 - `SkinRepositoryImpl` returns six built-in presets and persists/restores custom skins.
-- Skin round-trip test: serialize `SkinConfig` → store → load → deserialize equals original.
-- Active skin ID persists across DataStore read/write.
+- `EqRepositoryImpl` returns seven built-in profiles; user profiles save and load correctly.
+- Skin round-trip test passes.
+- EQ profile round-trip test passes (bands JSON → `EqProfile` → bands JSON equals original).
+- Active skin ID and active EQ profile ID persist across DataStore read/write.
+- All `PreferenceKeys` read and write correctly.
 
-**Test command:**
+**Test commands:**
 ```
 ./gradlew :app:connectedDebugAndroidTest --tests "com.moosich.player.data.local.database.*"
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.data.mapper.SkinMapperTest"
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.data.mapper.EqProfileMapperTest"
 ```
 
 ---
@@ -343,11 +409,13 @@ app/src/androidTest/java/com/moosich/player/app/NavigationTest.kt
 | Depends on | MH-006, MH-008 |
 
 **Scope:**
-- Implement `HomeScreen` and `HomeViewModel`: recently played, recently added, favorites, current track.
-- Implement `LibraryScreen` and `LibraryViewModel`: all songs, albums, artists, folders tabs.
-- Implement `SearchScreen` and `SearchViewModel`: real-time search with debounce (300 ms).
+- Implement `HomeScreen` and `HomeViewModel`: recently played, recently added, favorites, current track. Sections are configurable via a `HomeSectionConfig` read from DataStore (which sections are visible and their order). Default shows all sections.
+- Implement `LibraryScreen` and `LibraryViewModel`: all songs, albums, artists, genres, folders tabs.
+- Implement `GenreDetailScreen` and backing ViewModel: list of tracks in a genre.
+- Implement `SearchScreen` and `SearchViewModel`: real-time search with debounce (300 ms), searches title, artist, album, genre.
 - Handle states: loading, permission required, permission permanently denied, empty library, error.
-- Sort controls: title, artist, album, date added, duration.
+- Sort controls: title, artist, album, date added, duration, genre.
+- When first scan detects system-folder tracks (`suggestedExclusions`), show a one-time dismissible banner in `HomeScreen` or `LibraryScreen` offering to exclude them.
 - All content from repository; no hardcoded tracks.
 - Artwork loaded asynchronously with placeholder.
 - Touch targets ≥ 48dp; respect font scaling.
@@ -360,6 +428,7 @@ app/src/main/java/com/moosich/player/feature/library/LibraryScreen.kt
 app/src/main/java/com/moosich/player/feature/library/LibraryViewModel.kt
 app/src/main/java/com/moosich/player/feature/library/albums/AlbumDetailScreen.kt
 app/src/main/java/com/moosich/player/feature/library/artists/ArtistDetailScreen.kt
+app/src/main/java/com/moosich/player/feature/library/genres/GenreDetailScreen.kt
 app/src/main/java/com/moosich/player/feature/search/SearchScreen.kt
 app/src/main/java/com/moosich/player/feature/search/SearchViewModel.kt
 app/src/main/java/com/moosich/player/core/designsystem/component/TrackRow.kt
@@ -371,10 +440,12 @@ app/src/main/java/com/moosich/player/core/designsystem/component/LoadingState.kt
 
 **Acceptance criteria:**
 - Library displays real tracks from `LibraryRepository`.
-- Sorting changes the displayed order.
-- Search filters tracks within 300 ms of last keystroke.
+- Genre tab shows genres; tapping a genre shows its tracks.
+- Sorting changes the displayed order; genre sort works.
+- Search filters tracks within 300 ms of last keystroke; genre field included in search.
 - Empty library shows `EmptyState` component.
 - Permission-denied shows `PermissionState` component with rationale.
+- System-folder suggestion banner appears when `suggestedExclusions` is non-empty; dismissing it persists the dismissal.
 - No hardcoded track data anywhere.
 - No colors hardcoded in feature files; all from `MaterialTheme`.
 
@@ -390,12 +461,15 @@ app/src/main/java/com/moosich/player/core/designsystem/component/LoadingState.kt
 
 **Scope:**
 - Implement `PlayerScreen` and `PlayerViewModel`.
-- Controls: play/pause, seek, previous, next, shuffle toggle, repeat mode cycle.
-- Show: album artwork, track title, artist, position/duration.
+- Controls: play/pause, seek, previous, next, shuffle toggle (with smart shuffle indicator), repeat mode cycle, playback speed selector, stop-after-current toggle.
+- Show: album artwork, track title, artist, album, position/duration, track rating (star tap to rate 1–5).
 - Position updates at a sensible rate (≤ 500 ms interval).
-- Queue view: list of queued tracks; tap to skip to that track; support remove from queue.
-- Implement `MiniPlayer` component (registered in MH-008; full implementation here).
+- Queue view: list of queued tracks; tap to skip to that track; support remove from queue; save-queue-as-playlist button.
+- Implement dynamic album art colors: on track change, run `Palette` extraction on IO dispatcher; wrap result in `PlayerColors`; provide via `CompositionLocalProvider(LocalPlayerColors provides playerColors)`. Fall back to global skin accent if extraction fails.
+- Implement two layout modes (Standard and Immersive) switchable from a layout toggle on the Now Playing screen. Active layout persisted to DataStore via `PlayerViewModel`.
+- Implement `MiniPlayer` component (registered in MH-008; full implementation here). MiniPlayer shows artwork, title, play/pause and skip-next. No ExoPlayer import in any feature file.
 - All state from `PlaybackRepository.observePlaybackState()`; never from ExoPlayer directly.
+- Rating actions call `LibraryRepository.setRating()`.
 
 **Owned files:**
 ```
@@ -409,9 +483,15 @@ app/src/main/java/com/moosich/player/core/designsystem/component/PlaybackButton.
 - Play/pause button reflects actual playback state.
 - Seek bar updates in real time and seeking changes playback position.
 - Shuffle and repeat buttons cycle correctly.
-- Queue shows current tracks; remove works.
+- Speed selector changes playback speed (verify with 1.5×).
+- Stop-after-current toggle shows active state; playback stops at end of track when set.
+- Track rating stars save and reload on next track open.
+- Queue shows current tracks; remove works; save-as-playlist prompts for name and creates playlist.
+- Dynamic colors: album art with a dominant warm color produces a warm tint on the seek bar.
+- Both Standard and Immersive layouts render correctly; layout preference persists.
 - MiniPlayer reflects current track title and play/pause state.
 - No ExoPlayer import in any feature file.
+- Dynamic colors do not affect any screen other than `PlayerScreen`.
 
 ---
 
@@ -424,12 +504,14 @@ app/src/main/java/com/moosich/player/core/designsystem/component/PlaybackButton.
 | Depends on | MH-007, MH-008 |
 
 **Scope:**
-- Implement `PlaylistsScreen` and `PlaylistsViewModel`: list of playlists + favorites entry.
+- Implement `PlaylistsScreen` and `PlaylistsViewModel`: list of smart collections (Most Played, Recently Played, Recently Added, Top Rated) followed by user playlists and favorites entry.
+- Smart collections are visually distinct (non-editable) from user playlists.
 - Implement `PlaylistDetailScreen`: track list in order; reorder (drag); remove track; play.
 - Create playlist: dialog with name input.
-- Rename and delete playlist: contextual actions.
+- Rename and delete playlist: contextual actions (only user playlists; smart collections cannot be edited).
 - Favorites: separate view backed by `PlaylistRepository.observeFavorites()`.
-- Handle deleted tracks (track in playlist references a no-longer-scanned ID): show placeholder, do not crash.
+- Handle deleted tracks: show placeholder, do not crash.
+- Save-queue-as-playlist is handled in MH-010 (player screen); `PlaylistRepository.saveQueueAsPlaylist()` must be callable from MH-010 without crossing feature boundaries — it uses the domain contract, not feature-internal code.
 
 **Owned files:**
 ```
@@ -439,9 +521,10 @@ app/src/main/java/com/moosich/player/feature/playlists/PlaylistDetailScreen.kt
 ```
 
 **Acceptance criteria:**
-- Create, rename and delete playlist work and persist across app restart.
-- Track order persists.
-- Reorder (drag) updates position in Room.
+- Smart collections appear at the top of the Playlists screen and are non-editable.
+- Most Played, Recently Played, Recently Added and Top Rated populate when history/rating data exists.
+- Create, rename and delete user playlist work and persist across app restart.
+- Track order persists; drag reorder updates position in Room.
 - Favorites add/remove work and persist.
 - A playlist referencing a deleted track shows a placeholder row, not a crash.
 
@@ -601,35 +684,51 @@ app/src/main/java/com/moosich/player/feature/visualizer/VisualizerViewModel.kt
 
 ---
 
-### MH-016 — Equalizer
+### MH-016 — Equalizer, bass boost, virtualizer and EQ profiles
 
 | Field | Value |
 |---|---|
 | Status | `BACKLOG` |
 | Owner | B |
-| Depends on | MH-005 |
+| Depends on | MH-005, MH-007 |
 
 **Scope:**
-- Implement `EqualizerController` in `playback/audio/`: attach Android `Equalizer` effect to the active audio session.
-- Detect available bands, frequency ranges and whether the effect is supported at all.
-- Expose `EqualizerState`: band count, frequencies, current gains, available presets, `isSupported: Boolean`.
+- Implement `EqualizerController` in `playback/audio/`: attach Android `Equalizer`, `BassBoost` and `Virtualizer` to the active audio session.
+- All three effects share the audio session ID; create, enable and release them together.
+- Detect availability for each effect independently; a device may support EQ but not BassBoost.
+- Expose a single `AudioEffectsState` (ARCHITECTURE.md §13) covering all three effects.
+- Handle audio session changes (`audioSessionId` change in `PlaybackState`): release all effects and re-attach to the new session ID.
+- Implement `EqRepositoryImpl` (MH-007 creates the DAOs; this task wires the controller to profiles).
+- Load active EQ profile from `EqRepository` on startup and apply band gains to the hardware `Equalizer`.
+- When the user changes band gains, update the active profile in Room via `EqRepository.saveProfile()`.
 - Implement `EqualizerScreen` and `EqualizerViewModel`.
-- Display band sliders with correct frequency labels.
-- Display unavailability with an explanation when the effect is not supported.
-- Handle audio session changes (release and re-attach).
+- Display EQ band sliders with correct frequency labels; display bass boost and virtualizer strength sliders.
+- Display unavailability with an explanation per effect when not supported.
+- Profile picker: select from built-in and user profiles; save new profile from current state.
+- Write unit tests for band gain mapping (millibels → slider value → millibels round-trip).
 
 **Owned files:**
 ```
 app/src/main/java/com/moosich/player/playback/audio/EqualizerController.kt
 app/src/main/java/com/moosich/player/feature/equalizer/EqualizerScreen.kt
 app/src/main/java/com/moosich/player/feature/equalizer/EqualizerViewModel.kt
+app/src/test/java/com/moosich/player/playback/audio/EqualizerControllerTest.kt
 ```
 
 **Acceptance criteria:**
-- On a supported device, band count and frequency ranges are read from the hardware effect, not hardcoded.
+- On a supported device, band count and frequency ranges come from the hardware effect, not hardcoded.
 - Adjusting a band slider changes playback EQ within the session.
-- On an unsupported device/emulator, the screen shows a clear unavailability message, not a crash.
-- Effect is released correctly when audio session changes.
+- Bass boost and virtualizer sliders are visible and functional where supported.
+- On an unsupported device/emulator, each unavailable effect shows a clear message, not a crash.
+- Effect is released and re-attached correctly when audio session changes.
+- Selecting a profile applies its band gains immediately.
+- Saving a profile persists and reloads correctly.
+- Band gain mapping round-trip unit tests pass.
+
+**Test command:**
+```
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.playback.audio.EqualizerControllerTest"
+```
 
 ---
 
@@ -643,12 +742,13 @@ app/src/main/java/com/moosich/player/feature/equalizer/EqualizerViewModel.kt
 
 **Scope:**
 - Implement sleep timer inside the playback layer (not a UI coroutine).
-- User selects a duration; playback stops at expiry.
-- Expose remaining time as a `StateFlow<SleepTimerState>` from `PlaybackController`.
+- User selects a duration (5, 10, 15, 30, 45, 60 min, or custom); last-used duration is persisted in DataStore.
+- If fade-out is enabled (DataStore preference), ramp ExoPlayer volume from 1.0f to 0.0f linearly over the final 30 seconds before expiry, then stop. Volume is restored to 1.0f if the timer is cancelled.
+- Expose remaining time and fade-out state as `StateFlow<SleepTimerState>` from `PlaybackController`.
 - Allow cancel at any time.
-- Timer survives screen navigation and UI lifecycle.
-- Do not persist timer state across process death unless explicitly designed.
-- Write unit tests for start, cancel and expiry logic using a fake clock.
+- Timer and fade-out survive screen navigation and UI lifecycle.
+- Do not persist timer state across process death.
+- Write unit tests for start, cancel, expiry and fade-out volume ramp logic using a fake clock and fake volume controller.
 
 **Owned files:**
 ```
@@ -658,9 +758,11 @@ app/src/test/java/com/moosich/player/playback/controller/SleepTimerControllerTes
 
 **Acceptance criteria:**
 - Setting a 1-minute timer and waiting stops playback at expiry.
-- Cancel before expiry stops the countdown and playback continues.
+- With fade-out enabled, volume decreases noticeably in the final 30 seconds.
+- Cancel before expiry stops the countdown; volume is restored to 1.0f; playback continues.
 - Remaining time updates at a sensible rate in the UI.
-- Unit tests cover: timer starts, fires at correct time, can be cancelled, fires callback.
+- Last-used duration is recalled on next timer open.
+- Unit tests cover: timer starts, fires at correct time, can be cancelled, fade-out ramp correct at t-30s and t-0s.
 
 **Test command:**
 ```
@@ -679,10 +781,17 @@ app/src/test/java/com/moosich/player/playback/controller/SleepTimerControllerTes
 
 **Scope:**
 - Implement `SettingsScreen` and `SettingsViewModel`.
-- Items: library rescan, selected folders management (add/remove), theme management entry (navigates to SkinsScreen), lyrics display options, sleep timer access, app version and about info.
-- Trigger `LibraryRepository.scan()` from rescan.
-- Display current selected folders; allow removal.
-- No new features, no network settings, no account settings.
+- Items per PROJECT_SPEC.md §5.12:
+  - Library rescan (triggers `LibraryRepository.scan()`).
+  - Selected SAF folders management (add/remove).
+  - Excluded folders management (add/remove; confirms before removing an exclusion).
+  - Theme management entry (navigates to SkinsScreen).
+  - Playback behavior: gapless toggle, ReplayGain mode selector, playback speed default, end-of-queue behavior, smart shuffle toggle.
+  - Lyrics display options.
+  - Sleep timer defaults (last-used duration, fade-out toggle).
+  - Backup and restore entry (navigates to backup/restore UI — implemented in MH-029).
+  - App version and about info.
+- No unimplemented settings rows, no network settings, no account settings.
 
 **Owned files:**
 ```
@@ -693,7 +802,9 @@ app/src/main/java/com/moosich/player/feature/settings/SettingsViewModel.kt
 **Acceptance criteria:**
 - Rescan triggers a fresh library scan.
 - Added SAF folders appear in the list; removing them revokes the scan source.
-- Sleep timer entry opens the timer controls.
+- Excluded folders appear in the list; adding and removing exclusions updates `LibraryRepository`.
+- Gapless, ReplayGain mode and other playback settings persist to DataStore and take effect immediately.
+- Backup/restore entry navigates correctly (once MH-029 is wired).
 - App version string shown correctly.
 - No unimplemented settings rows or fake toggles.
 
@@ -721,9 +832,15 @@ Merge workstreams one at a time in this order:
 8. Theme engine (MH-012, MH-013)
 9. Lyrics (MH-014)
 10. Visualizer (MH-015)
-11. Equalizer (MH-016)
+11. Equalizer / bass boost / virtualizer (MH-016)
 12. Sleep timer (MH-017)
 13. Settings (MH-018)
+14. M3U import/export (MH-022)
+15. Full-screen lyrics (MH-023)
+16. EQ profiles UI (already in MH-016)
+17. Widget (MH-025)
+18. Backup/restore (MH-029)
+19. Final QA pass (MH-030)
 
 After each merge: compile, run relevant tests, resolve mismatches, commit a known-good point.
 
@@ -731,3 +848,402 @@ Final QA against the Version 1 Definition of Done checklist in `PROJECT_SPEC.md`
 
 **Acceptance criteria:**
 All items in `PROJECT_SPEC.md` §10 Definition of Done are checked off and verified on a physical or emulated device.
+
+---
+
+## Stage 2 continued — New parallel tasks
+
+> All tasks below depend on MH-002 and require MH-005 or MH-007 as noted. Begin only after their dependencies are `DONE`.
+
+---
+
+### MH-020 — Play history recording and smart auto-playlists
+
+| Field | Value |
+|---|---|
+| Status | `BACKLOG` |
+| Owner | B |
+| Depends on | MH-005, MH-007 |
+
+**Scope:**
+- In `MoosicHPlaybackService`, listen for `Player.Listener.onMediaItemTransition` with reason `MEDIA_ITEM_TRANSITION_REASON_AUTO` or `MEDIA_ITEM_TRANSITION_REASON_SEEK` (when seek goes past 80% of track duration). On such events, record a `PlayHistoryEntity(trackId, trackUri, playedAt)` to Room via the data layer. Do not record skips that happen within the first 5 seconds.
+- Record is written off the main thread via a coroutine in the service scope.
+- Smart auto-playlist queries are implemented in `PlaylistRepositoryImpl` (MH-007 creates the DAOs and repo; this task ensures the history is actually being written and the queries return live data).
+- Write unit tests for the play-event filtering logic (5-second threshold, 80% threshold) using a fake player state.
+
+**Owned files:**
+```
+app/src/main/java/com/moosich/player/playback/service/PlayHistoryRecorder.kt
+app/src/test/java/com/moosich/player/playback/service/PlayHistoryRecorderTest.kt
+```
+
+**Acceptance criteria:**
+- Playing a track past 80% of its duration inserts a `PlayHistoryEntity` row.
+- Skipping in the first 5 seconds does not insert a row.
+- `observeMostPlayed()` returns tracks ordered by play count after several listens.
+- `observeRecentlyPlayed()` reflects the last 50 distinct plays.
+- Unit tests for filtering logic pass.
+
+**Test command:**
+```
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.playback.service.PlayHistoryRecorderTest"
+```
+
+---
+
+### MH-021 — Track ratings
+
+| Field | Value |
+|---|---|
+| Status | `BACKLOG` |
+| Owner | E |
+| Depends on | MH-007, MH-010 |
+
+**Scope:**
+- Rating UI is part of MH-010 (`PlayerScreen`). This task covers the domain plumbing that is not already in MH-007.
+- Ensure `LibraryRepository.setRating()` and `observeRating()` are correctly wired through to `TrackRatingDao`.
+- Add a star-rating row or icon row to `TrackRow` (optional secondary display — only if design is confirmed; do not add if it clutters the row; leave as a future enhancement if uncertain).
+- Write unit tests for `setRating` out-of-range clamping (rating < 0 → 0; rating > 5 → 5).
+
+**Owned files:**
+```
+app/src/test/java/com/moosich/player/data/repository/LibraryRatingTest.kt
+```
+
+**Note:** `setRating` and `observeRating` are defined in `LibraryRepository` (integrator-owned) and implemented in `LibraryRepositoryImpl` (Agent A — MH-006). This task writes the test only. If a wiring gap is found, report to integrator; do not modify `LibraryRepositoryImpl` directly.
+
+**Acceptance criteria:**
+- Rating set in `PlayerScreen` is returned by `observeRating()` on the same URI.
+- Out-of-range ratings are clamped before writing.
+- Rating persists across app restart.
+- Unit tests pass.
+
+**Test command:**
+```
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.data.repository.LibraryRatingTest"
+```
+
+---
+
+### MH-022 — M3U import and export
+
+| Field | Value |
+|---|---|
+| Status | `BACKLOG` |
+| Owner | A |
+| Depends on | MH-004, MH-007 |
+
+**Scope:**
+- Implement `M3uParser` in `data/local/media/`: pure Kotlin, no Android dependencies.
+  - Input: raw string content of an `.m3u` or `.m3u8` file.
+  - Output: `M3uDocument(entries: List<M3uEntry>)` where `M3uEntry(displayName: String?, path: String)`.
+  - Parse `#EXTINF:<duration>,<title>` lines to extract display name.
+  - Lines starting with `#` (other than `#EXTINF`) are ignored.
+  - Empty lines are ignored.
+  - Malformed `#EXTINF` lines are skipped without throwing; the following path line is still parsed.
+- Implement M3U export in `PlaylistRepositoryImpl`: write `#EXTM3U` header, then per track `#EXTINF:<durationSeconds>,<title>` followed by the content URI string. Use SAF write stream from the provided `Uri`.
+- Implement M3U import in `PlaylistRepositoryImpl`: parse the file, match paths to known library tracks by filename comparison (case-insensitive last path segment). Create a new playlist with matched tracks; skip unmatched entries; return a `Result` containing the new `Playlist` and a list of skipped paths.
+- Write comprehensive unit tests for `M3uParser`.
+
+**Owned files:**
+```
+app/src/main/java/com/moosich/player/data/local/media/M3uParser.kt
+app/src/test/java/com/moosich/player/data/local/media/M3uParserTest.kt
+```
+
+**Acceptance criteria:**
+- Parser extracts track paths and display names from a valid `.m3u8` file.
+- Parser skips malformed `#EXTINF` without crashing; path line is still included.
+- Empty file returns empty document.
+- Export creates a file readable by another music player (manual test: Musicolet opens the exported file).
+- Import with one unmatched track: playlist created with matched tracks; skipped path reported.
+- All parser unit tests pass.
+
+**Test command:**
+```
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.data.local.media.M3uParserTest"
+```
+
+---
+
+### MH-023 — Full-screen lyrics view
+
+| Field | Value |
+|---|---|
+| Status | `BACKLOG` |
+| Owner | F |
+| Depends on | MH-014 |
+
+**Scope:**
+- Add a full-screen lyrics mode to `LyricsScreen`.
+- Full-screen mode is triggered by a button on the `LyricsScreen` or a gesture (swipe up from Now Playing).
+- In full-screen mode: lyrics fill the display; album art is hidden; system bars are hidden (edge-to-edge); a tap or back gesture exits.
+- Synchronized scrolling and line highlighting continue to work in full-screen mode.
+- Full-screen state does not survive screen rotation unless the user explicitly re-enters it (acceptable UX trade-off; document this explicitly as a known limitation).
+- No new navigation route is required; full-screen is a display mode toggle within `LyricsScreen`.
+
+**Owned files:**
+```
+app/src/main/java/com/moosich/player/feature/lyrics/LyricsScreen.kt
+```
+
+**Acceptance criteria:**
+- Full-screen mode hides system bars and artwork.
+- Synchronized highlighting continues in full-screen mode.
+- Tap or back exits full-screen mode and restores the normal view.
+- No crash on rotation.
+
+---
+
+### MH-024 — Lyrics: full-screen and plain-display improvements
+
+> **Note:** This task is merged into MH-023. If MH-023 scope covers all items, mark MH-024 as DONE without separate work.
+
+| Field | Value |
+|---|---|
+| Status | `DONE` (merged into MH-023) |
+| Owner | F |
+| Depends on | MH-023 |
+
+---
+
+### MH-025 — Home screen playback widget
+
+| Field | Value |
+|---|---|
+| Status | `BACKLOG` |
+| Owner | E |
+| Depends on | MH-005, MH-010 |
+
+**Scope:**
+- Implement `PlaybackWidget` using Jetpack Glance (`androidx.glance:glance-appwidget`).
+- Requires integrator to add `glance-appwidget` to version catalog before this task begins. Report this dependency requirement immediately.
+- Compact 4×1 widget: album artwork thumbnail, track title (truncated), artist, play/pause button, skip-next button.
+- Widget observes playback state via `MediaController` connected to `MoosicHPlaybackService` using `SessionToken`. The connection is established on each update cycle and released immediately after.
+- Widget state updated on `MediaSession` state broadcasts: register a `BroadcastReceiver` listening to `ACTION_PLAY_STATE_CHANGED` from the media session.
+- Play/pause and skip actions send commands via `PendingIntent` to the media session. Use `MediaSession.Token` from the notification extras.
+- Tapping artwork or title opens `MainActivity` with an intent extra pointing to the Now Playing screen.
+- Empty state (no track playing): show app icon and "Nothing playing" text.
+- Requires new manifest entries (service receiver declaration): write to `MANIFEST_ADDITIONS.md` for integrator.
+
+**Owned files:**
+```
+app/src/main/java/com/moosich/player/feature/widget/PlaybackWidget.kt
+MANIFEST_ADDITIONS.md  (append; do not overwrite)
+```
+
+**Acceptance criteria:**
+- Widget appears in the system widget picker.
+- Playing a track updates the widget title and artwork within 2 seconds.
+- Play/pause button toggles playback state from the widget.
+- Skip-next button advances to the next track.
+- Widget shows empty state when nothing is playing.
+- Tapping the widget opens the app to Now Playing.
+- No ExoPlayer import in widget code.
+
+---
+
+### MH-026 — Persistent queue state (verification task)
+
+| Field | Value |
+|---|---|
+| Status | `BACKLOG` |
+| Owner | B |
+| Depends on | MH-005 |
+
+**Note:** Persistent queue state is implemented as part of MH-005. This task covers writing an isolated unit test for the queue state serialization/deserialization logic only.
+
+**Scope:**
+- Write unit tests for queue state persistence: serialize a known `QueueState(trackUris, index, positionMs, shuffleEnabled, repeatMode)` to DataStore format and deserialize it back; verify equality.
+- Write a test for the restoration guard: if `track_uri` in the saved state is not found in the current library, the track is skipped cleanly.
+
+**Owned files:**
+```
+app/src/test/java/com/moosich/player/playback/controller/QueueStatePersistenceTest.kt
+```
+
+**Acceptance criteria:**
+- Serialization round-trip test passes.
+- Missing URI skip test passes without throwing.
+
+**Test command:**
+```
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.playback.controller.QueueStatePersistenceTest"
+```
+
+---
+
+### MH-027 — Smart shuffle (verification task)
+
+| Field | Value |
+|---|---|
+| Status | `BACKLOG` |
+| Owner | B |
+| Depends on | MH-005 |
+
+**Note:** `SmartShuffleManager` is implemented as part of MH-005. This task only produces the test file if it was not already written there.
+
+If MH-005 already includes `SmartShuffleManagerTest.kt` with adequate coverage, mark this task DONE without additional work.
+
+**Owned files:**
+```
+app/src/test/java/com/moosich/player/playback/audio/SmartShuffleManagerTest.kt
+```
+
+**Acceptance criteria:**
+- Tests cover: recent track is deprioritized, non-recent track is selected, set resets on queue change, set size stays within limit.
+
+**Test command:**
+```
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.playback.audio.SmartShuffleManagerTest"
+```
+
+---
+
+### MH-028 — ReplayGain tag parser (verification task)
+
+| Field | Value |
+|---|---|
+| Status | `BACKLOG` |
+| Owner | B |
+| Depends on | MH-005 |
+
+**Note:** `ReplayGainProcessor` is implemented as part of MH-005. This task only produces the test file if not already written there.
+
+If MH-005 already includes `ReplayGainProcessorTest.kt` with adequate coverage, mark this task DONE without additional work.
+
+**Owned files:**
+```
+app/src/test/java/com/moosich/player/playback/audio/ReplayGainProcessorTest.kt
+```
+
+**Acceptance criteria:**
+- Tests cover: 0 dB gain (no change), +3 dB gain (amplitude increase), -6 dB gain (amplitude decrease), absent tag (no scaling), malformed tag (no scaling, no crash).
+
+**Test command:**
+```
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.playback.audio.ReplayGainProcessorTest"
+```
+
+---
+
+### MH-029 — Backup and restore
+
+| Field | Value |
+|---|---|
+| Status | `BACKLOG` |
+| Owner | INT |
+| Depends on | MH-007, MH-013 |
+
+**Scope:**
+- Implement `BackupManager` in `data/backup/` per ARCHITECTURE.md §17.
+- Implement backup serialization models in `BackupModels.kt` using Kotlin Serialization.
+- Backup: write each section to JSON; zip all files; write zip to SAF destination URI.
+- Restore: read zip from SAF source URI; validate manifest; restore each section independently; report failures per section.
+- Additive restore: merge playlists by name+createdAt uniqueness; merge ratings by URI; merge history (append without de-duplication beyond last-1000 trim).
+- Replace-all restore: clear `PlaylistDao`, `FavoriteDao`, `TrackRatingDao`, `CustomSkinDao`, `PlayHistoryDao` before writing.
+- Implement `BackupScreen` and `BackupViewModel` accessible from Settings.
+- Write unit tests for `BackupManager` serialization round-trip for each section.
+- Write a unit test for schema version gate: a backup with `schemaVersion > MAX_SUPPORTED_VERSION` aborts with an error.
+
+**Owned files:**
+```
+app/src/main/java/com/moosich/player/data/backup/BackupManager.kt
+app/src/main/java/com/moosich/player/data/backup/BackupModels.kt
+app/src/main/java/com/moosich/player/feature/settings/BackupScreen.kt
+app/src/main/java/com/moosich/player/feature/settings/BackupViewModel.kt
+app/src/test/java/com/moosich/player/data/backup/BackupManagerTest.kt
+```
+
+**Acceptance criteria:**
+- Backup file created at SAF destination; zip contains all expected sections.
+- Each JSON section is independently parseable.
+- Additive restore preserves existing playlists not in the backup.
+- Replace-all restore clears and replaces data.
+- Schema version gate test passes.
+- Round-trip test for each section passes (write → read → equals original).
+- Backup section parse failure skips that section and reports it; other sections still restored.
+
+**Test command:**
+```
+./gradlew :app:testDebugUnitTest --tests "com.moosich.player.data.backup.BackupManagerTest"
+```
+
+---
+
+## Stage 3 — Integration (sequential · INT)
+
+### MH-030 — Full integration, stabilization and release QA
+
+| Field | Value |
+|---|---|
+| Status | `BACKLOG` |
+| Owner | INT |
+| Depends on | MH-003 through MH-029 |
+
+**Scope:**
+Merge workstreams one at a time in this order:
+1. Library data (MH-003, MH-004, MH-006)
+2. Playback engine (MH-005)
+3. Room database (MH-007)
+4. App shell (MH-008)
+5. Library UI (MH-009)
+6. Player UI + ratings (MH-010, MH-021)
+7. Playlists UI (MH-011)
+8. Theme engine (MH-012, MH-013)
+9. Lyrics (MH-014), full-screen lyrics (MH-023)
+10. Visualizer (MH-015)
+11. Equalizer / effects (MH-016)
+12. Sleep timer (MH-017)
+13. Settings (MH-018)
+14. M3U import/export (MH-022)
+15. Play history (MH-020)
+16. Queue persistence verification (MH-026)
+17. Widget (MH-025)
+18. Backup/restore (MH-029)
+19. Verification tasks (MH-027, MH-028 — ensure tests pass in merged codebase)
+20. Final QA pass against full Definition of Done
+
+After each merge: compile, run relevant tests, resolve mismatches, commit a known-good point.
+
+**Acceptance criteria:**
+All items in `PROJECT_SPEC.md` §10 Definition of Done are checked off and verified on a physical or emulated device.
+
+---
+
+## Dependency graph summary
+
+```
+MH-001
+  └─ MH-002
+       ├─ MH-003 ──────────────────┐
+       ├─ MH-004 ──────────────────┤
+       │    └─ MH-022 ─────────────┤
+       ├─ MH-005 ──────────────────┤
+       │    ├─ MH-015              │
+       │    ├─ MH-016 ─────────────┤
+       │    ├─ MH-017              │
+       │    ├─ MH-020              │
+       │    ├─ MH-026              │
+       │    ├─ MH-027              │
+       │    └─ MH-028              │
+       ├─ MH-007 ──────────────────┤
+       │    ├─ MH-020              │
+       │    ├─ MH-021              │
+       │    └─ MH-029              │
+       ├─ MH-008 ──────────────────┤
+       │                           │
+       ├─ MH-003+MH-004 → MH-006 ──┤
+       │       └─ MH-006+MH-008 → MH-009
+       │       └─ MH-007+MH-008 → MH-011
+       ├─ MH-005+MH-008 → MH-010 ──┤
+       │       └─ MH-010 → MH-025  │
+       │       └─ MH-010+MH-021    │
+       ├─ MH-002+MH-005 → MH-014 ──┤
+       │       └─ MH-014 → MH-023  │
+       ├─ MH-002+MH-008 → MH-012   │
+       │       └─ MH-012+MH-007 → MH-013
+       └─ MH-008 → MH-018 ─────────┘
+                                   │
+              All above → MH-030 ──┘
+```
