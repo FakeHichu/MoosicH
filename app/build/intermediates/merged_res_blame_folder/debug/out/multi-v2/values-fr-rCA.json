@@ -1,0 +1,60 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.moosich.player.app-mergeDebugResources-8:/values-fr-rCA/values-fr-rCA.xml",
+            "map": [
+                {
+                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/res/values-fr-rCA/values-fr-rCA.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "100",
+                        "endOffsets": "151"
+                    },
+                    "to": {
+                        "startLines": "19",
+                        "startColumns": "4",
+                        "startOffsets": "1479",
+                        "endColumns": "100",
+                        "endOffsets": "1575"
+                    }
+                },
+                {
+                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/res/values-fr-rCA/values-fr-rCA.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9,10",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,129,194,272,344,427,503,600,693",
+                        "endColumns": "73,64,77,71,82,75,96,92,91",
+                        "endOffsets": "124,189,267,339,422,498,595,688,780"
+                    },
+                    "to": {
+                        "startLines": "4,5,6,7,8,9,10,11,12",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "214,288,353,431,503,586,662,759,852",
+                        "endColumns": "73,64,77,71,82,75,96,92,91",
+                        "endOffsets": "283,348,426,498,581,657,754,847,939"
+                    }
+                },
+                {
+                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/102e04d61d0db75a772441ae1d124e4b/transformed/media3-session-1.2.1/res/values-fr-rCA/values-fr-rCA.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,132,214,282,348,441,535,639",
+                        "endColumns": "76,81,67,65,92,93,103,109",
+                        "endOffsets": "127,209,277,343,436,530,634,744"
+                    },
+                    "to": {
+                        "startLines": "2,3,13,14,15,16,17,18",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,132,944,1012,1078,1171,1265,1369",
+                        "endColumns": "76,81,67,65,92,93,103,109",
+                        "endOffsets": "127,209,1007,1073,1166,1260,1364,1474"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,60 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.moosich.player.app-mergeDebugResources-8:/values-si/values-si.xml",
+            "map": [
+                {
+                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/res/values-si/values-si.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9,10",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,131,191,254,320,396,465,554,640",
+                        "endColumns": "75,59,62,65,75,68,88,85,69",
+                        "endOffsets": "126,186,249,315,391,460,549,635,705"
+                    },
+                    "to": {
+                        "startLines": "4,5,6,7,8,9,10,11,12",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "200,276,336,399,465,541,610,699,785",
+                        "endColumns": "75,59,62,65,75,68,88,85,69",
+                        "endOffsets": "271,331,394,460,536,605,694,780,850"
+                    }
+                },
+                {
+                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/102e04d61d0db75a772441ae1d124e4b/transformed/media3-session-1.2.1/res/values-si/values-si.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,126,200,276,349,431,517,610",
+                        "endColumns": "70,73,75,72,81,85,92,96",
+                        "endOffsets": "121,195,271,344,426,512,605,702"
+                    },
+                    "to": {
+                        "startLines": "2,3,13,14,15,16,17,18",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,126,855,931,1004,1086,1172,1265",
+                        "endColumns": "70,73,75,72,81,85,92,96",
+                        "endOffsets": "121,195,926,999,1081,1167,1260,1357"
+                    }
+                },
+                {
+                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/res/values-si/values-si.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "100",
+                        "endOffsets": "151"
+                    },
+                    "to": {
+                        "startLines": "19",
+                        "startColumns": "4",
+                        "startOffsets": "1362",
+                        "endColumns": "100",
+                        "endOffsets": "1458"
+                    }
+                }
+            ]
+        }
+    ]
+}

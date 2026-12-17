@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_required">المصادقة مطلوبة</string>
+    <string name="default_notification_channel_name">قيد التشغيل الآن</string>
+    <string name="exo_download_completed">اكتمل التنزيل</string>
+    <string name="exo_download_description">تنزيل</string>
+    <string name="exo_download_downloading">جارٍ التنزيل.</string>
+    <string name="exo_download_failed">تعذّر التنزيل</string>
+    <string name="exo_download_notification_channel_name">عمليات التنزيل</string>
+    <string name="exo_download_paused">تمّ إيقاف عمليات التنزيل مؤقتًا.</string>
+    <string name="exo_download_paused_for_network">عمليات التنزيل في انتظار الاتصال بالشبكة</string>
+    <string name="exo_download_paused_for_wifi">عمليات التنزيل في انتظار اتصال Wi-Fi.</string>
+    <string name="exo_download_removing">تجري إزالة المحتوى الذي تم تنزيله</string>
+    <string name="media3_controls_pause_description">إيقاف مؤقت</string>
+    <string name="media3_controls_play_description">تشغيل</string>
+    <string name="media3_controls_seek_back_description">ترجيع</string>
+    <string name="media3_controls_seek_forward_description">تقديم</string>
+    <string name="media3_controls_seek_to_next_description">تقديم إلى العنصر التالي</string>
+    <string name="media3_controls_seek_to_previous_description">ترجيع إلى العنصر السابق</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+</resources>

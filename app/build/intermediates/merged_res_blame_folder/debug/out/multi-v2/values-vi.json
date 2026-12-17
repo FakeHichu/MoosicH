@@ -1,0 +1,60 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.moosich.player.app-mergeDebugResources-8:/values-vi/values-vi.xml",
+            "map": [
+                {
+                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/res/values-vi/values-vi.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "100",
+                        "endOffsets": "151"
+                    },
+                    "to": {
+                        "startLines": "19",
+                        "startColumns": "4",
+                        "startOffsets": "1356",
+                        "endColumns": "100",
+                        "endOffsets": "1452"
+                    }
+                },
+                {
+                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/102e04d61d0db75a772441ae1d124e4b/transformed/media3-session-1.2.1/res/values-vi/values-vi.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,124,196,267,333,407,483,574",
+                        "endColumns": "68,71,70,65,73,75,90,89",
+                        "endOffsets": "119,191,262,328,402,478,569,659"
+                    },
+                    "to": {
+                        "startLines": "2,3,13,14,15,16,17,18",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,124,888,959,1025,1099,1175,1266",
+                        "endColumns": "68,71,70,65,73,75,90,89",
+                        "endOffsets": "119,191,954,1020,1094,1170,1261,1351"
+                    }
+                },
+                {
+                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/res/values-vi/values-vi.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9,10",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,128,191,259,328,419,489,579,667",
+                        "endColumns": "72,62,67,68,90,69,89,87,79",
+                        "endOffsets": "123,186,254,323,414,484,574,662,742"
+                    },
+                    "to": {
+                        "startLines": "4,5,6,7,8,9,10,11,12",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "196,269,332,400,469,560,630,720,808",
+                        "endColumns": "72,62,67,68,90,69,89,87,79",
+                        "endOffsets": "264,327,395,464,555,625,715,803,883"
+                    }
+                }
+            ]
+        }
+    ]
+}

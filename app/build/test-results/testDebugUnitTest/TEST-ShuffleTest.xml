@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ShuffleTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-17T06:15:21" hostname="hashhpixel-GF63-Thin-9SCXR" time="0.015">
+<testsuite name="ShuffleTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-17T06:41:42" hostname="hashhpixel-GF63-Thin-9SCXR" time="0.006">
   <properties/>
-  <testcase name="shuffle of empty list must return empty list" classname="ShuffleTest" time="0.008"/>
+  <testcase name="shuffle of empty list must return empty list" classname="ShuffleTest" time="0.003"/>
   <testcase name="shuffle of two tracks must swap or keep order" classname="ShuffleTest" time="0.001"/>
   <testcase name="shuffle must preserve all tracks" classname="ShuffleTest" time="0.0"/>
-  <testcase name="shuffle should produce variable orderings" classname="ShuffleTest" time="0.002"/>
-  <testcase name="shuffle of single track must return same track" classname="ShuffleTest" time="0.0"/>
+  <testcase name="shuffle should produce variable orderings" classname="ShuffleTest" time="0.0"/>
+  <testcase name="shuffle of single track must return same track" classname="ShuffleTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

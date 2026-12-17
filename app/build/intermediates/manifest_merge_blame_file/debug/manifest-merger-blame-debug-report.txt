@@ -11,37 +11,43 @@
 11        android:minSdkVersion="23"
 12        android:targetSdkVersion="34" />
 13
-14    <application
-14-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:9:5-25:19
-15        android:allowBackup="true"
-15-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:10:9-35
-16        android:debuggable="true"
-17        android:extractNativeLibs="false"
-18        android:icon="@drawable/ic_launcher"
-18-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:12:9-45
-19        android:label="@string/app_name"
-19-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:11:9-41
-20        android:supportsRtl="true" >
-20-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:13:9-35
-21        <activity
-21-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:15:9-23:20
-22            android:name="com.moosich.player.MainActivity"
-22-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:16:13-41
-23            android:exported="true"
-23-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:17:13-36
-24            android:label="@string/app_name" >
-24-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:18:13-45
-25            <intent-filter>
-25-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:19:13-22:29
-26                <action android:name="android.intent.action.MAIN" />
-26-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:20:17-69
-26-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:20:25-66
-27
-28                <category android:name="android.intent.category.LAUNCHER" />
-28-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:21:17-77
-28-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:21:27-74
-29            </intent-filter>
-30        </activity>
-31    </application>
-32
-33</manifest>
+14    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+14-->[androidx.media3:media3-exoplayer:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:22:5-79
+14-->[androidx.media3:media3-exoplayer:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:22:22-76
+15
+16    <application
+16-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:9:5-25:19
+17        android:allowBackup="true"
+17-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:10:9-35
+18        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+18-->[androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:24:18-86
+19        android:debuggable="true"
+20        android:extractNativeLibs="false"
+21        android:icon="@drawable/ic_launcher"
+21-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:12:9-45
+22        android:label="@string/app_name"
+22-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:11:9-41
+23        android:supportsRtl="true" >
+23-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:13:9-35
+24        <activity
+24-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:15:9-23:20
+25            android:name="com.moosich.player.MainActivity"
+25-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:16:13-41
+26            android:exported="true"
+26-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:17:13-36
+27            android:label="@string/app_name" >
+27-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:18:13-45
+28            <intent-filter>
+28-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:19:13-22:29
+29                <action android:name="android.intent.action.MAIN" />
+29-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:20:17-69
+29-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:20:25-66
+30
+31                <category android:name="android.intent.category.LAUNCHER" />
+31-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:21:17-77
+31-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:21:27-74
+32            </intent-filter>
+33        </activity>
+34    </application>
+35
+36</manifest>

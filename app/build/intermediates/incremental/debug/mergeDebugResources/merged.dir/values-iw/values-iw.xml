@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_required">נדרש אימות</string>
+    <string name="default_notification_channel_name">הפריט שמופעל עכשיו</string>
+    <string name="exo_download_completed">ההורדה הושלמה</string>
+    <string name="exo_download_description">הורדה</string>
+    <string name="exo_download_downloading">ההורדה מתבצעת</string>
+    <string name="exo_download_failed">ההורדה לא הושלמה</string>
+    <string name="exo_download_notification_channel_name">הורדות</string>
+    <string name="exo_download_paused">ההורדות הושהו</string>
+    <string name="exo_download_paused_for_network">ההורדות בהמתנה לרשת</string>
+    <string name="exo_download_paused_for_wifi">ההורדות בהמתנה ל-Wi-Fi</string>
+    <string name="exo_download_removing">מסיר הורדות</string>
+    <string name="media3_controls_pause_description">השהיה</string>
+    <string name="media3_controls_play_description">הפעלה</string>
+    <string name="media3_controls_seek_back_description">דילוג אחורה</string>
+    <string name="media3_controls_seek_forward_description">דילוג קדימה</string>
+    <string name="media3_controls_seek_to_next_description">דילוג לפריט הבא</string>
+    <string name="media3_controls_seek_to_previous_description">דילוג לפריט הקודם</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+</resources>

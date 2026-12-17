@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="QueueTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-17T06:15:21" hostname="hashhpixel-GF63-Thin-9SCXR" time="0.036">
+<testsuite name="QueueTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-17T06:41:42" hostname="hashhpixel-GF63-Thin-9SCXR" time="0.013">
   <properties/>
-  <testcase name="empty queue has no current index" classname="QueueTest" time="0.019"/>
+  <testcase name="empty queue has no current index" classname="QueueTest" time="0.007"/>
   <testcase name="queue with all same tracks must preserve order" classname="QueueTest" time="0.001"/>
-  <testcase name="queue reordering moves track to new position" classname="QueueTest" time="0.007"/>
+  <testcase name="queue reordering moves track to new position" classname="QueueTest" time="0.003"/>
   <testcase name="single-track queue has current index 0" classname="QueueTest" time="0.0"/>
   <testcase name="queue insertion adds track at end" classname="QueueTest" time="0.001"/>
-  <testcase name="current-track change updates index" classname="QueueTest" time="0.001"/>
-  <testcase name="queue removal removes track by index" classname="QueueTest" time="0.002"/>
+  <testcase name="current-track change updates index" classname="QueueTest" time="0.0"/>
+  <testcase name="queue removal removes track by index" classname="QueueTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

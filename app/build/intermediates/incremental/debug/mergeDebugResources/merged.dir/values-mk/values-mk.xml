@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_required">Потребна е проверка</string>
+    <string name="default_notification_channel_name">Сега е пуштено</string>
+    <string name="exo_download_completed">Преземањето заврши</string>
+    <string name="exo_download_description">Преземи</string>
+    <string name="exo_download_downloading">Се презема</string>
+    <string name="exo_download_failed">Неуспешно преземање</string>
+    <string name="exo_download_notification_channel_name">Преземања</string>
+    <string name="exo_download_paused">Преземањата се паузирани</string>
+    <string name="exo_download_paused_for_network">Се чека мрежа за преземањата</string>
+    <string name="exo_download_paused_for_wifi">Се чека WiFi за преземањата</string>
+    <string name="exo_download_removing">Се отстрануваат преземањата</string>
+    <string name="media3_controls_pause_description">Паузирај</string>
+    <string name="media3_controls_play_description">Пушти</string>
+    <string name="media3_controls_seek_back_description">Премотај наназад</string>
+    <string name="media3_controls_seek_forward_description">Премотај нанапред</string>
+    <string name="media3_controls_seek_to_next_description">Премотај на следната ставка</string>
+    <string name="media3_controls_seek_to_previous_description">Премотај на претходната ставка</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+</resources>

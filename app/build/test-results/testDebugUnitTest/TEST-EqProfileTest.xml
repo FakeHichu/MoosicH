@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="EqProfileTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-17T06:15:20" hostname="hashhpixel-GF63-Thin-9SCXR" time="0.094">
+<testsuite name="EqProfileTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-17T06:41:42" hostname="hashhpixel-GF63-Thin-9SCXR" time="0.038">
   <properties/>
-  <testcase name="built-in profile must have at least one band" classname="EqProfileTest" time="0.081"/>
+  <testcase name="built-in profile must have at least one band" classname="EqProfileTest" time="0.032"/>
   <testcase name="built-in profile must have isBuiltIn true" classname="EqProfileTest" time="0.001"/>
-  <testcase name="profile names must be preserved" classname="EqProfileTest" time="0.001"/>
+  <testcase name="profile names must be preserved" classname="EqProfileTest" time="0.0"/>
   <testcase name="eqprofile deviceBinding must be nullable" classname="EqProfileTest" time="0.001"/>
-  <testcase name="user profile must have isBuiltIn false" classname="EqProfileTest" time="0.001"/>
+  <testcase name="user profile must have isBuiltIn false" classname="EqProfileTest" time="0.0"/>
   <testcase name="band index must be non-negative" classname="EqProfileTest" time="0.001"/>
-  <testcase name="user profile can have more bands than built-in" classname="EqProfileTest" time="0.001"/>
-  <testcase name="band gain must be within valid range" classname="EqProfileTest" time="0.001"/>
+  <testcase name="user profile can have more bands than built-in" classname="EqProfileTest" time="0.0"/>
+  <testcase name="band gain must be within valid range" classname="EqProfileTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_required">အထောက်အထားစိစစ်ခြင်း လိုအပ်သည်</string>
+    <string name="default_notification_channel_name">ယခု ဖွင့်နေသည်</string>
+    <string name="exo_download_completed">ဒေါင်းလုဒ်လုပ်ပြီးပါပြီ</string>
+    <string name="exo_download_description">ဒေါင်းလုဒ် လုပ်ရန်</string>
+    <string name="exo_download_downloading">ဒေါင်းလုဒ်လုပ်နေသည်</string>
+    <string name="exo_download_failed">ဒေါင်းလုဒ်လုပ်၍ မရပါ</string>
+    <string name="exo_download_notification_channel_name">ဒေါင်းလုဒ်များ</string>
+    <string name="exo_download_paused">ဒေါင်းလုဒ်များ ခဏရပ်ထားသည်</string>
+    <string name="exo_download_paused_for_network">ဒေါင်းလုဒ်များက အင်တာနက်ရရန် စောင့်နေသည်</string>
+    <string name="exo_download_paused_for_wifi">ဒေါင်းလုဒ်များက WiFi ရရန် စောင့်နေသည်</string>
+    <string name="exo_download_removing">ဒေါင်းလုဒ်များ ဖယ်ရှားနေသည်</string>
+    <string name="media3_controls_pause_description">ခဏရပ်ရန်</string>
+    <string name="media3_controls_play_description">ဖွင့်ရန်</string>
+    <string name="media3_controls_seek_back_description">နောက်သို့ ရစ်ရန်</string>
+    <string name="media3_controls_seek_forward_description">ရှေ့သို့ ရစ်ရန်</string>
+    <string name="media3_controls_seek_to_next_description">ရှေ့တစ်ခုသို့ ရစ်ရန်</string>
+    <string name="media3_controls_seek_to_previous_description">ယခင်တစ်ခုသို့ ရစ်ရန်</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"၉၉၉+"</string>
+</resources>

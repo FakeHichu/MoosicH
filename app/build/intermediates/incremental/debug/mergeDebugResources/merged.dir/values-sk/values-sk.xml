@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_required">Vyžaduje sa overenie</string>
+    <string name="default_notification_channel_name">Prehráva sa</string>
+    <string name="exo_download_completed">Sťahovanie bolo dokončené</string>
+    <string name="exo_download_description">Stiahnuť</string>
+    <string name="exo_download_downloading">Sťahuje sa</string>
+    <string name="exo_download_failed">Nepodarilo sa stiahnuť</string>
+    <string name="exo_download_notification_channel_name">Stiahnuté</string>
+    <string name="exo_download_paused">Sťahovanie je pozastavené</string>
+    <string name="exo_download_paused_for_network">Sťahovanie čaká na sieť</string>
+    <string name="exo_download_paused_for_wifi">Sťahovanie čaká na Wi‑Fi</string>
+    <string name="exo_download_removing">Odstraňuje sa stiahnutý obsah</string>
+    <string name="media3_controls_pause_description">Pozastaviť</string>
+    <string name="media3_controls_play_description">Prehrať</string>
+    <string name="media3_controls_seek_back_description">Hľadať smerom dozadu</string>
+    <string name="media3_controls_seek_forward_description">Hľadať smerom dopredu</string>
+    <string name="media3_controls_seek_to_next_description">Hľadať v ďalšej položke</string>
+    <string name="media3_controls_seek_to_previous_description">Hľadať v predchádzajúcej položke</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_required">Todennus vaaditaan</string>
+    <string name="default_notification_channel_name">Nyt toistetaan</string>
+    <string name="exo_download_completed">Lataus valmis</string>
+    <string name="exo_download_description">Lataa</string>
+    <string name="exo_download_downloading">Ladataan</string>
+    <string name="exo_download_failed">Lataus epäonnistui</string>
+    <string name="exo_download_notification_channel_name">Lataukset</string>
+    <string name="exo_download_paused">Lataukset keskeytetty</string>
+    <string name="exo_download_paused_for_network">Lataukse odottavat verkkoyhteyttä</string>
+    <string name="exo_download_paused_for_wifi">Lataukset odottavat Wi-Fi-yhteyttä</string>
+    <string name="exo_download_removing">Poistetaan latauksia</string>
+    <string name="media3_controls_pause_description">Keskeytä</string>
+    <string name="media3_controls_play_description">Toista</string>
+    <string name="media3_controls_seek_back_description">Siirry taaksepäin</string>
+    <string name="media3_controls_seek_forward_description">Siirry eteenpäin</string>
+    <string name="media3_controls_seek_to_next_description">Siirry seuraavaan</string>
+    <string name="media3_controls_seek_to_previous_description">Siirry edelliseen</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+</resources>

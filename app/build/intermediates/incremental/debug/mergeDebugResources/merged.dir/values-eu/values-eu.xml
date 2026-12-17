@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_required">Autentifikazioa behar da</string>
+    <string name="default_notification_channel_name">Orain erreproduzitzen</string>
+    <string name="exo_download_completed">Osatu da deskarga</string>
+    <string name="exo_download_description">Deskargak</string>
+    <string name="exo_download_downloading">Deskargatzen</string>
+    <string name="exo_download_failed">Ezin izan da deskargatu</string>
+    <string name="exo_download_notification_channel_name">Deskargak</string>
+    <string name="exo_download_paused">Deskargak pausatuta daude</string>
+    <string name="exo_download_paused_for_network">Deskargak sare mugikorrera konektatzeko zain daude</string>
+    <string name="exo_download_paused_for_wifi">Deskargak wifira konektatzeko zain daude</string>
+    <string name="exo_download_removing">Deskargak kentzen</string>
+    <string name="media3_controls_pause_description">Pausatu</string>
+    <string name="media3_controls_play_description">Erreproduzitu</string>
+    <string name="media3_controls_seek_back_description">Atzeratu</string>
+    <string name="media3_controls_seek_forward_description">Aurreratu</string>
+    <string name="media3_controls_seek_to_next_description">Joan hurrengo elementura</string>
+    <string name="media3_controls_seek_to_previous_description">Joan aurreko elementura</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+</resources>

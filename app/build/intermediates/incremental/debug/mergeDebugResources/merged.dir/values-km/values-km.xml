@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_required">តម្រូវឱ្យ​មាន​ការផ្ទៀងផ្ទាត់</string>
+    <string name="default_notification_channel_name">កំពុងចាក់</string>
+    <string name="exo_download_completed">បាន​បញ្ចប់​ការទាញយក</string>
+    <string name="exo_download_description">ទាញយក</string>
+    <string name="exo_download_downloading">កំពុង​ទាញ​យក</string>
+    <string name="exo_download_failed">មិន​អាច​ទាញយក​បាន​ទេ</string>
+    <string name="exo_download_notification_channel_name">ទាញយក</string>
+    <string name="exo_download_paused">ការទាញយក​ត្រូវបានផ្អាក</string>
+    <string name="exo_download_paused_for_network">ការទាញយក​កំពុងរង់ចាំ​ការតភ្ជាប់បណ្ដាញ</string>
+    <string name="exo_download_paused_for_wifi">ការទាញយក​កំពុងរង់ចាំ​ការតភ្ជាប់ Wi-Fi</string>
+    <string name="exo_download_removing">កំពុង​លុប​ការទាញយក</string>
+    <string name="media3_controls_pause_description">ផ្អាក</string>
+    <string name="media3_controls_play_description">ចាក់</string>
+    <string name="media3_controls_seek_back_description">ថយក្រោយ</string>
+    <string name="media3_controls_seek_forward_description">រំលង​​ទៅ​មុខ</string>
+    <string name="media3_controls_seek_to_next_description">ទៅកាន់ធាតុបន្ទាប់</string>
+    <string name="media3_controls_seek_to_previous_description">ទៅកាន់ធាតុមុន</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+</resources>

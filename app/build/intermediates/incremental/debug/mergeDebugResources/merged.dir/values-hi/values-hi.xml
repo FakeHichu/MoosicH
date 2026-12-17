@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_required">पुष्टि करना ज़रूरी है</string>
+    <string name="default_notification_channel_name">अभी चल रहा है</string>
+    <string name="exo_download_completed">डाउनलोड पूरा हुआ</string>
+    <string name="exo_download_description">डाउनलोड करें</string>
+    <string name="exo_download_downloading">डाउनलोड हो रहा है</string>
+    <string name="exo_download_failed">डाउनलोड नहीं हो सका</string>
+    <string name="exo_download_notification_channel_name">डाउनलोड की गई मीडिया फ़ाइलें</string>
+    <string name="exo_download_paused">डाउनलोड रोका गया है</string>
+    <string name="exo_download_paused_for_network">डाउनलोड शुरू करने के लिए, इंटरनेट से कनेक्ट होने का इंतज़ार है</string>
+    <string name="exo_download_paused_for_wifi">डाउनलोड शुरू करने के लिए, वाई-फ़ाई से कनेक्ट होने का इंतज़ार है</string>
+    <string name="exo_download_removing">डाउनलोड की गई फ़ाइलें हटाई जा रही हैं</string>
+    <string name="media3_controls_pause_description">रोकें</string>
+    <string name="media3_controls_play_description">चलाएं</string>
+    <string name="media3_controls_seek_back_description">वापस जाएं</string>
+    <string name="media3_controls_seek_forward_description">आगे बढ़ाएं</string>
+    <string name="media3_controls_seek_to_next_description">अगले आइटम पर जाएं</string>
+    <string name="media3_controls_seek_to_previous_description">पिछले आइटम पर जाएं</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+</resources>

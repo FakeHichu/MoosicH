@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_required">Nepieciešama autentificēšana</string>
+    <string name="default_notification_channel_name">Tagad atskaņo</string>
+    <string name="exo_download_completed">Lejupielāde ir pabeigta</string>
+    <string name="exo_download_description">Lejupielādēt</string>
+    <string name="exo_download_downloading">Notiek lejupielāde</string>
+    <string name="exo_download_failed">Lejupielāde neizdevās</string>
+    <string name="exo_download_notification_channel_name">Lejupielādes</string>
+    <string name="exo_download_paused">Lejupielādes ir pārtrauktas.</string>
+    <string name="exo_download_paused_for_network">Lejupielādes gaida savienojumu ar tīklu.</string>
+    <string name="exo_download_paused_for_wifi">Lejupielādes gaida savienojumu ar Wi-Fi.</string>
+    <string name="exo_download_removing">Notiek lejupielāžu noņemšana</string>
+    <string name="media3_controls_pause_description">Apturēt</string>
+    <string name="media3_controls_play_description">Atskaņot</string>
+    <string name="media3_controls_seek_back_description">Pāriet atpakaļ</string>
+    <string name="media3_controls_seek_forward_description">Pāriet uz priekšu</string>
+    <string name="media3_controls_seek_to_next_description">Pāriet uz nākamo vienumu</string>
+    <string name="media3_controls_seek_to_previous_description">Pāriet uz iepriekšējo vienumu</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+</resources>

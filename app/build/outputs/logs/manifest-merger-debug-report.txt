@@ -2,6 +2,21 @@
 manifest
 ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:2:1-27:12
 INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:2:1-27:12
+MERGED from [androidx.media3:media3-exoplayer:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.media3:media3-session:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/102e04d61d0db75a772441ae1d124e4b/transformed/media3-session-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-extractor:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/fcd33418e9bcbba4d6dcda9001430d3b/transformed/media3-extractor-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-container:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/f6f31992ec688d16583cbba5c81d4b53/transformed/media3-container-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-datasource:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/7b34dfa1a0e0059ddc8a263a03cfc841/transformed/media3-datasource-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-decoder:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/fe6207972791e6482b7d61184b10beb4/transformed/media3-decoder-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-database:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/34dbb311f8d56a6956993febaf2e0c12/transformed/media3-database-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-common:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/8ad92e248b4c0fcd4f3d67a7d80f0a5e/transformed/media3-common-1.2.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.media:media:1.6.0] /home/hashhpixel/.gradle/caches/transforms-3/b477349152523f16569e6a47474d2133/transformed/media-1.6.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:17:1-26:12
+MERGED from [androidx.annotation:annotation-experimental:1.3.1] /home/hashhpixel/.gradle/caches/transforms-3/0139ae69bee90360ba2f5d34bd0bc7fb/transformed/annotation-experimental-1.3.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/hashhpixel/.gradle/caches/transforms-3/2a0a79efddcaeaab98f55df083e03efd/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.exifinterface:exifinterface:1.3.6] /home/hashhpixel/.gradle/caches/transforms-3/76ca64f476107572e9c76f8179d2b33f/transformed/exifinterface-1.3.6/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.3.1] /home/hashhpixel/.gradle/caches/transforms-3/da0f901f55c939342c2a0f83cded21a9/transformed/lifecycle-runtime-2.3.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.arch.core:core-runtime:2.1.0] /home/hashhpixel/.gradle/caches/transforms-3/f128e83f5516dc6d08f957a99e9d2087/transformed/core-runtime-2.1.0/AndroidManifest.xml:17:1-24:12
 	package
 		INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml
 	android:supportsRtl
@@ -19,8 +34,14 @@ INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:
 application
 ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:9:5-25:19
 INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:9:5-25:19
+MERGED from [androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:24:5-89
+MERGED from [androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:24:5-89
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/hashhpixel/.gradle/caches/transforms-3/2a0a79efddcaeaab98f55df083e03efd/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/hashhpixel/.gradle/caches/transforms-3/2a0a79efddcaeaab98f55df083e03efd/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
 	android:extractNativeLibs
 		INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:24:18-86
 	android:supportsRtl
 		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:13:9-35
 	android:label
@@ -51,7 +72,43 @@ uses-sdk
 INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml
 INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml
+MERGED from [androidx.media3:media3-exoplayer:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-session:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/102e04d61d0db75a772441ae1d124e4b/transformed/media3-session-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-session:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/102e04d61d0db75a772441ae1d124e4b/transformed/media3-session-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-extractor:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/fcd33418e9bcbba4d6dcda9001430d3b/transformed/media3-extractor-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-extractor:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/fcd33418e9bcbba4d6dcda9001430d3b/transformed/media3-extractor-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-container:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/f6f31992ec688d16583cbba5c81d4b53/transformed/media3-container-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-container:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/f6f31992ec688d16583cbba5c81d4b53/transformed/media3-container-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-datasource:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/7b34dfa1a0e0059ddc8a263a03cfc841/transformed/media3-datasource-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-datasource:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/7b34dfa1a0e0059ddc8a263a03cfc841/transformed/media3-datasource-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-decoder:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/fe6207972791e6482b7d61184b10beb4/transformed/media3-decoder-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-decoder:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/fe6207972791e6482b7d61184b10beb4/transformed/media3-decoder-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-database:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/34dbb311f8d56a6956993febaf2e0c12/transformed/media3-database-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-database:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/34dbb311f8d56a6956993febaf2e0c12/transformed/media3-database-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-common:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/8ad92e248b4c0fcd4f3d67a7d80f0a5e/transformed/media3-common-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-common:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/8ad92e248b4c0fcd4f3d67a7d80f0a5e/transformed/media3-common-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media:media:1.6.0] /home/hashhpixel/.gradle/caches/transforms-3/b477349152523f16569e6a47474d2133/transformed/media-1.6.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.media:media:1.6.0] /home/hashhpixel/.gradle/caches/transforms-3/b477349152523f16569e6a47474d2133/transformed/media-1.6.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.annotation:annotation-experimental:1.3.1] /home/hashhpixel/.gradle/caches/transforms-3/0139ae69bee90360ba2f5d34bd0bc7fb/transformed/annotation-experimental-1.3.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.3.1] /home/hashhpixel/.gradle/caches/transforms-3/0139ae69bee90360ba2f5d34bd0bc7fb/transformed/annotation-experimental-1.3.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/hashhpixel/.gradle/caches/transforms-3/2a0a79efddcaeaab98f55df083e03efd/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/hashhpixel/.gradle/caches/transforms-3/2a0a79efddcaeaab98f55df083e03efd/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.6] /home/hashhpixel/.gradle/caches/transforms-3/76ca64f476107572e9c76f8179d2b33f/transformed/exifinterface-1.3.6/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.6] /home/hashhpixel/.gradle/caches/transforms-3/76ca64f476107572e9c76f8179d2b33f/transformed/exifinterface-1.3.6/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.3.1] /home/hashhpixel/.gradle/caches/transforms-3/da0f901f55c939342c2a0f83cded21a9/transformed/lifecycle-runtime-2.3.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.3.1] /home/hashhpixel/.gradle/caches/transforms-3/da0f901f55c939342c2a0f83cded21a9/transformed/lifecycle-runtime-2.3.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.1.0] /home/hashhpixel/.gradle/caches/transforms-3/f128e83f5516dc6d08f957a99e9d2087/transformed/core-runtime-2.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.1.0] /home/hashhpixel/.gradle/caches/transforms-3/f128e83f5516dc6d08f957a99e9d2087/transformed/core-runtime-2.1.0/AndroidManifest.xml:20:5-22:41
 	android:targetSdkVersion
 		INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml
 	android:minSdkVersion
 		INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+ADDED from [androidx.media3:media3-exoplayer:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:22:5-79
+MERGED from [androidx.media3:media3-common:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/8ad92e248b4c0fcd4f3d67a7d80f0a5e/transformed/media3-common-1.2.1/AndroidManifest.xml:22:5-79
+MERGED from [androidx.media3:media3-common:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/8ad92e248b4c0fcd4f3d67a7d80f0a5e/transformed/media3-common-1.2.1/AndroidManifest.xml:22:5-79
+	android:name
+		ADDED from [androidx.media3:media3-exoplayer:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:22:22-76
