@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:name="ic_play_arrow_white"
+    androidwidth="24dp"
+    androidheight="24dp"
+    androidviewportWidth="24.0"
+    androidviewportHeight="24.0">
+    <path
+        android:pathData="M8 5v14l11-7L8 5zM16 5v14l-11-7L16 5z"
+        android:fillColor="#FFFFFF"/>
+</vector>

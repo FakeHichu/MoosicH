@@ -1,7 +1,7 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:2:1-27:12
-INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:2:1-27:12
+ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:2:1-42:12
+INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:2:1-42:12
 MERGED from [androidx.media3:media3-exoplayer:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.media3:media3-session:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/102e04d61d0db75a772441ae1d124e4b/transformed/media3-session-1.2.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.media3:media3-extractor:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/fcd33418e9bcbba4d6dcda9001430d3b/transformed/media3-extractor-1.2.1/AndroidManifest.xml:17:1-22:12
@@ -29,11 +29,13 @@ MERGED from [androidx.arch.core:core-runtime:2.1.0] /home/hashhpixel/.gradle/cac
 		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:5:5-41
 	android:allowBackup
 		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:3:5-31
-	android:theme
-		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:7:5-52
+uses-permission#android.permission.FOREGROUND_SERVICE
+ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:9:5-77
+	android:name
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:9:22-74
 application
-ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:9:5-25:19
-INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:9:5-25:19
+ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:11:5-41:19
+INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:11:5-41:19
 MERGED from [androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:24:5-89
 MERGED from [androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:24:5-89
 MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/hashhpixel/.gradle/caches/transforms-3/2a0a79efddcaeaab98f55df083e03efd/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
@@ -43,31 +45,51 @@ MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/hashh
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:24:18-86
 	android:supportsRtl
-		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:13:9-35
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:15:9-35
 	android:label
-		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:11:9-41
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:13:9-41
 	android:icon
-		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:12:9-45
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:14:9-45
 	android:allowBackup
-		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:10:9-35
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:12:9-35
 activity#com.moosich.player.MainActivity
-ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:15:9-23:20
+ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:17:9-25:20
 	android:label
-		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:18:13-45
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:20:13-45
 	android:exported
-		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:17:13-36
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:19:13-36
 	android:name
-		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:16:13-41
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:18:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:19:13-22:29
+ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:21:13-24:29
 action#android.intent.action.MAIN
-ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:20:17-69
+ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:22:17-69
 	android:name
-		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:20:25-66
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:22:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:21:17-77
+ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:23:17-77
 	android:name
-		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:21:27-74
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:23:27-74
+activity#com.moosich.player.NowPlayingActivity
+ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:28:9-32:57
+	android:parentActivityName
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:32:13-55
+	android:label
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:31:13-45
+	android:exported
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:30:13-37
+	android:name
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:29:13-47
+service#com.moosich.player.playback.service.PlaybackService
+ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:35:9-39:55
+	android:label
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:39:13-53
+	android:exported
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:38:13-37
+	android:foregroundServiceType
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:37:13-58
+	android:name
+		ADDED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:36:13-61
 uses-sdk
 INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml

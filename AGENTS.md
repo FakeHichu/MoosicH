@@ -1,6 +1,6 @@
 # MoosicH — Agent Rules
 
-> Source of truth: `PROJECT_SPEC.md`. Read it before making any changes.  
+> Source of truth: `PROJECT_SPEC.md`. Read it before making any changes.
 > These rules apply to every Kiro and OpenCode agent working on this project.
 
 ---
@@ -220,3 +220,129 @@ Do not implement, scaffold, or stub any of the following. If a task description 
 - Wear OS, Android Auto or casting
 - Microphone input for the visualizer
 - DRM or copy-protection circumvention
+
+---
+
+## 🎵 DESIGN DIRECTION
+
+MoosicH should feel like a premium music product.
+
+**Combine:**
+- **AMOLED luxury** - Deep blacks, high-contrast UI for OLED displays
+- **Apple Music-inspired artwork presentation** - Large, high-fidelity album art as the visual centerpiece
+- **Nothing-inspired minimalist details** - Clean lines, absence of unnecessary chrome, thoughtful whitespace
+- **Audiophile-grade playback functionality** - Functional, precise controls that respect the listening experience
+
+**Create a distinctive identity rather than copying another application.**
+
+### DESIGN RULES
+
+- ❌ Avoid generic AI-generated interfaces
+- ❌ Avoid unnecessary cards and gradients
+- ❌ Avoid excessive rounded surfaces
+- ✅ Use intentional spacing (8dp base grid)
+- ✅ Use polished typography (system typeface, proper hierarchy)
+- ✅ Use proper icons (single set, 16/18px, 1.5 stroke)
+- ✅ Use subtle animations (purposeful, not decorative)
+- ✅ Keep controls intuitive (standard playback controls)
+- ✅ Maintain consistent design tokens (MoosicHTheme)
+- ✅ Support the existing skin/customization architecture
+
+### ENGINEERING RULES
+
+- ✅ Preserve existing functionality
+- ✅ Keep business logic separate from UI
+- ✅ Reuse existing components
+- ✅ Avoid unnecessary dependencies
+- ✅ Avoid unrelated refactoring
+- ❌ Never introduce React, Tailwind or web dependencies into Android
+- ❌ Do not change Gradle versions or architecture without justification
+
+---
+
+## 📱 ANDROID-SPECIFIC DESIGN COMPATIBILITY
+
+This is extremely important.
+
+All final MoosicH application implementations must use:
+
+- **Kotlin.**
+- **Jetpack Compose.**
+- **Native Android APIs.**
+- **Existing project dependencies.**
+- **Existing application architecture.**
+
+Web components from 21st.dev and Astryx must never be copied directly into Android source code.
+
+Use them only for design inspiration unless a compatible native implementation is available.
+
+Hairline should only be used for appropriate optional illustrations.
+
+---
+
+## ⓫ DESIGN REVIEW WORKFLOW
+
+Configure the MoosicH design skill to perform the following process whenever an agent builds or modifies UI:
+
+1. **Inspect** the existing implementation.
+2. **Understand** the screen's purpose.
+3. **Establish** visual direction per MoosicH design philosophy.
+4. **Plan** the component hierarchy.
+5. **Implement** native Jetpack Compose components.
+6. **Review** typography and spacing against design tokens.
+7. **Review** colors and contrast against MoosicHTheme.
+8. **Check** album artwork and icon quality.
+9. **Check** animations and interactions.
+10. **Check** different screen sizes (phone, tablet, foldable).
+11. **Run** the appropriate Android build (`./gradlew :app:compileDebugKotlin`).
+12. **Fix** visual and functional defects.
+
+**Use Unslop-inspired critique** to identify generic or unfinished UI.
+
+**Use Hallmark-inspired visual direction** to maintain distinctive design.
+
+---
+
+## Skills
+
+- `.opencode/skills/hallmark/` - Design floor and direction skill
+- `.opencode/skills/unslop/` - Craft and polish UI skill
+- `.opencode/skills/moosich-design/` - **MoosicH-specific design engineering skill** (new)
+- `.opencode/skills/21st/` - Component and design-system references (web, inspiration only)
+- `.opencode/skills/21st-ai/` - UI drafting and iteration (web, inspiration only)
+- `.opencode/skills/hairline/` - Optional illustration references
+
+Skill discovery is project-local under `.agents/`. Ensure no duplicate or conflicting skill definitions exist.
+
+---
+
+## Verification
+
+After setup:
+
+- ✅ Verify every skill directory exists.
+- ✅ Verify every SKILL.md is accurate and complete.
+- ✅ Verify OpenCode skill discovery (project-local `.agents/skills/`).
+- ✅ Verify AGENTS.md is current and consistent.
+- ✅ Verify the MoosicH-specific design skill exists and references the project.
+- ✅ Check for broken installation artifacts.
+- ✅ Check for duplicate instructions.
+- ✅ Check that no Android application source files were accidentally changed.
+- ✅ Run the appropriate baseline Android build:
+
+```bash
+./gradlew clean
+./gradlew :app:compileDebugKotlin
+./gradlew :app:testDebugUnitTest --rerun-tasks
+./gradlew :app:assembleDebug
+```
+
+All three commands must succeed with the expected results.
+
+---
+
+## Integration changes requested
+
+- Any changes to integrator-owned files listed in section 5 must be approved by the integrator before implementation.
+- New skill installations must not conflict with existing skill definitions.
+- Design philosophy must align with the premium music product direction established in section ⓫.

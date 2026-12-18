@@ -1,5 +1,21 @@
 [
     {
+        "merged": "com.moosich.player.app-merged_res-10:/layout_activity_main.xml.flat",
+        "source": "com.moosich.player.app-main-12:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.moosich.player.app-merged_res-10:/layout_queue_activity.xml.flat",
+        "source": "com.moosich.player.app-main-12:/layout/queue_activity.xml"
+    },
+    {
+        "merged": "com.moosich.player.app-merged_res-10:/drawable_ic_pause_white.xml.flat",
+        "source": "com.moosich.player.app-main-12:/drawable/ic_pause_white.xml"
+    },
+    {
+        "merged": "com.moosich.player.app-merged_res-10:/drawable_ic_play_arrow_white.xml.flat",
+        "source": "com.moosich.player.app-main-12:/drawable/ic_play_arrow_white.xml"
+    },
+    {
         "merged": "com.moosich.player.app-merged_res-10:/drawable_ic_launcher.xml.flat",
         "source": "com.moosich.player.app-main-12:/drawable/ic_launcher.xml"
     }

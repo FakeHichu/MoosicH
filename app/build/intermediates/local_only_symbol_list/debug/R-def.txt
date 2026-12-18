@@ -1,4 +1,23 @@
 R_DEF: Internal format may change without notice
 local
 drawable ic_launcher
+drawable ic_pause_white
+drawable ic_play_arrow_white
+id browse_btn
+id clear_queue_btn
+id duration_text
+id next_btn
+id play_pause_btn
+id position_text
+id prev_btn
+id queue_list
+id seek_bar
+id track_artist
+id track_title
+layout activity_main
+layout queue_activity
 string app_name
+string browse_music
+string no_track
+string unknown_artist
+string unknown_track

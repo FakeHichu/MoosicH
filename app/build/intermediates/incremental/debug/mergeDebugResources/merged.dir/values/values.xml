@@ -96,6 +96,7 @@
     <integer name="status_bar_notification_info_maxnum">999</integer>
     <string name="app_name">MoosicH</string>
     <string name="authentication_required">Authentication required</string>
+    <string name="browse_music">Browse Music</string>
     <string name="default_notification_channel_name">Now playing</string>
     <string name="exo_download_completed">Download completed</string>
     <string name="exo_download_description">Download</string>
@@ -112,7 +113,10 @@
     <string name="media3_controls_seek_forward_description">Seek forward</string>
     <string name="media3_controls_seek_to_next_description">Seek to next item</string>
     <string name="media3_controls_seek_to_previous_description">Seek to previous item</string>
+    <string name="no_track">No track selected</string>
     <string name="status_bar_notification_info_overflow">999+</string>
+    <string name="unknown_artist">Unknown Artist</string>
+    <string name="unknown_track">Unknown Track</string>
     <style name="TextAppearance.Compat.Notification" parent="@android:style/TextAppearance.StatusBar.EventContent"/>
     <style name="TextAppearance.Compat.Notification.Info">
         <item name="android:textSize">12sp</item>

@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "21st": {
+      "commit": "d5a739a8848d30abf07126d31f82d048bc22314b",
+      "computedHash": "fbf5b19649d42cd6cfb4bf22d1a184f1111b399e758f8f2e67d8b343d0e64e99",
+      "skillPath": "skills/21st/SKILL.md",
+      "source": "21st-dev/skill",
+      "sourceType": "github"
+    },
+    "21st-ai": {
+      "commit": "d5a739a8848d30abf07126d31f82d048bc22314b",
+      "computedHash": "1f3314eff73c01941ac1e8f6703742f163a10abe1adfa26f4a9885e6211d0a7f",
+      "skillPath": "skills/21st-ai/SKILL.md",
+      "source": "21st-dev/skill",
+      "sourceType": "github"
+    },
+    "hallmark": {
+      "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "computedHash": "e5d4ee5cf0af2dcc81a23ef49b587fbfd71236ff9f9df9da12d3bf347e26e572",
+      "skillPath": "skills/hallmark/SKILL.md",
+      "source": "Nutlope/hallmark",
+      "sourceType": "github"
+    },
+    "unslop": {
+      "commit": "896748a3220f50b16070b065941d9abba9e9b4f3",
+      "computedHash": "304629915f4c8a94e67a467c3b4d2bfe25d092de900a08441aacf0737b7db604",
+      "skillPath": "skills/unslop/SKILL.md",
+      "source": "heydamir/unslop",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

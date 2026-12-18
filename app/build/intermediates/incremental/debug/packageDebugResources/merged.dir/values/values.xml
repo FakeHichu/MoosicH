@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MoosicH</string>
+    <string name="browse_music">Browse Music</string>
+    <string name="no_track">No track selected</string>
+    <string name="unknown_artist">Unknown Artist</string>
+    <string name="unknown_track">Unknown Track</string>
 </resources>
