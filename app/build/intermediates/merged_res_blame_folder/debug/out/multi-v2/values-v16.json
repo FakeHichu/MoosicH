@@ -1,16 +1,17 @@
 {
     "logs": [
         {
-            "outputFile": "com.moosich.player.app-mergeDebugResources-8:/values-v16/values-v16.xml",
+            "outputFile": "com.moosich.player.app-mergeDebugResources-30:/values-v16/values-v16.xml",
             "map": [
                 {
-                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/res/values-v16/values-v16.xml",
+                    "source": "/home/hashhpixel/.gradle/caches/transforms-3/6805d8a7ea71a8ddd04ad3b6aaff2dcb/transformed/appcompat-1.6.1/res/values-v16/values-v16.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",
                         "startOffsets": "55",
-                        "endColumns": "65",
-                        "endOffsets": "116"
+                        "endLines": "5",
+                        "endColumns": "12",
+                        "endOffsets": "223"
                     }
                 }
             ]

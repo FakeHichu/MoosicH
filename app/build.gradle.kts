@@ -26,9 +26,17 @@ dependencies {
     implementation("androidx.media3:media3-session:1.2.1")
     implementation("androidx.media3:media3-common:1.2.1")
 
+    // AndroidX Core libraries
+    implementation("androidx.appcompat:appcompat:1.6.1")
+    implementation("androidx.core:core-ktx:1.13.0")
+
     // JUnit 4.13.2 for local unit tests
     testImplementation("junit:junit:4.13.2")
 
     // Kotlin coroutines core for Flow/StateFlow
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.1")
+
+    // AndroidX Activity and Fragment
+    implementation("androidx.activity:activity-ktx:1.8.0")
+    implementation("androidx.fragment:fragment-ktx:1.6.0")
 }

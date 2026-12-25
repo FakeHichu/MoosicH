@@ -12,69 +12,134 @@
 12
 13    <!-- Foreground service permission for Android 10+ -->
 14    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-14-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:9:5-77
-14-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:9:22-74
+14-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:8:5-77
+14-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:8:22-74
 15    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-15-->[androidx.media3:media3-exoplayer:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:22:5-79
-15-->[androidx.media3:media3-exoplayer:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/08abb34cea07d92633e50117163e7f72/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:22:22-76
+15-->[androidx.media3:media3-common:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/8ad92e248b4c0fcd4f3d67a7d80f0a5e/transformed/media3-common-1.2.1/AndroidManifest.xml:22:5-79
+15-->[androidx.media3:media3-common:1.2.1] /home/hashhpixel/.gradle/caches/transforms-3/8ad92e248b4c0fcd4f3d67a7d80f0a5e/transformed/media3-common-1.2.1/AndroidManifest.xml:22:22-76
 16
-17    <application
-17-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:11:5-41:19
-18        android:allowBackup="true"
-18-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:12:9-35
-19        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-19-->[androidx.core:core:1.8.0] /home/hashhpixel/.gradle/caches/transforms-3/91c7cf652ea70febeb964fae61515305/transformed/core-1.8.0/AndroidManifest.xml:24:18-86
-20        android:debuggable="true"
-21        android:extractNativeLibs="false"
-22        android:icon="@drawable/ic_launcher"
-22-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:14:9-45
-23        android:label="@string/app_name"
-23-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:13:9-41
-24        android:supportsRtl="true" >
-24-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:15:9-35
-25        <activity
-25-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:17:9-25:20
-26            android:name="com.moosich.player.MainActivity"
-26-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:18:13-41
-27            android:exported="true"
-27-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:19:13-36
-28            android:label="@string/app_name" >
-28-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:20:13-45
-29            <intent-filter>
-29-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:21:13-24:29
-30                <action android:name="android.intent.action.MAIN" />
-30-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:22:17-69
-30-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:22:25-66
-31
-32                <category android:name="android.intent.category.LAUNCHER" />
-32-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:23:17-77
-32-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:23:27-74
-33            </intent-filter>
-34        </activity>
-35
-36        <!-- Now Playing Activity -->
-37        <activity
-37-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:28:9-32:57
-38            android:name="com.moosich.player.NowPlayingActivity"
-38-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:29:13-47
-39            android:exported="false"
-39-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:30:13-37
-40            android:label="@string/app_name"
-40-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:31:13-45
-41            android:parentActivityName="com.moosich.player.MainActivity" />
-41-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:32:13-55
-42
-43        <!-- Playback Service -->
-44        <service
-44-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:35:9-39:55
-45            android:name="com.moosich.player.playback.service.PlaybackService"
-45-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:36:13-61
-46            android:exported="false"
-46-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:38:13-37
-47            android:foregroundServiceType="mediaPlayback"
-47-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:37:13-58
-48            android:label="MoosicH Playback Service" />
-48-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:39:13-53
-49    </application>
-50
-51</manifest>
+17    <permission
+17-->[androidx.core:core:1.13.0] /home/hashhpixel/.gradle/caches/transforms-3/7e803399c566fd3963f5b94bf3f65447/transformed/core-1.13.0/AndroidManifest.xml:22:5-24:47
+18        android:name="com.moosich.player.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+18-->[androidx.core:core:1.13.0] /home/hashhpixel/.gradle/caches/transforms-3/7e803399c566fd3963f5b94bf3f65447/transformed/core-1.13.0/AndroidManifest.xml:23:9-81
+19        android:protectionLevel="signature" />
+19-->[androidx.core:core:1.13.0] /home/hashhpixel/.gradle/caches/transforms-3/7e803399c566fd3963f5b94bf3f65447/transformed/core-1.13.0/AndroidManifest.xml:24:9-44
+20
+21    <uses-permission android:name="com.moosich.player.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+21-->[androidx.core:core:1.13.0] /home/hashhpixel/.gradle/caches/transforms-3/7e803399c566fd3963f5b94bf3f65447/transformed/core-1.13.0/AndroidManifest.xml:26:5-97
+21-->[androidx.core:core:1.13.0] /home/hashhpixel/.gradle/caches/transforms-3/7e803399c566fd3963f5b94bf3f65447/transformed/core-1.13.0/AndroidManifest.xml:26:22-94
+22
+23    <application
+23-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:10:5-33:19
+24        android:allowBackup="true"
+24-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:11:9-35
+25        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+25-->[androidx.core:core:1.13.0] /home/hashhpixel/.gradle/caches/transforms-3/7e803399c566fd3963f5b94bf3f65447/transformed/core-1.13.0/AndroidManifest.xml:28:18-86
+26        android:debuggable="true"
+27        android:extractNativeLibs="false"
+28        android:icon="@drawable/ic_launcher"
+28-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:13:9-45
+29        android:label="@string/app_name"
+29-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:12:9-41
+30        android:supportsRtl="true" >
+30-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:14:9-35
+31        <activity
+31-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:16:9-24:20
+32            android:name="com.moosich.player.MainActivity"
+32-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:17:13-41
+33            android:exported="true"
+33-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:18:13-36
+34            android:label="@string/app_name" >
+34-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:19:13-45
+35            <intent-filter>
+35-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:20:13-23:29
+36                <action android:name="android.intent.action.MAIN" />
+36-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:21:17-69
+36-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:21:25-66
+37
+38                <category android:name="android.intent.category.LAUNCHER" />
+38-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:22:17-77
+38-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:22:27-74
+39            </intent-filter>
+40        </activity>
+41
+42        <!-- Now Playing Activity -->
+43        <activity
+43-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:27:9-31:57
+44            android:name="com.moosich.player.NowPlayingActivity"
+44-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:28:13-47
+45            android:exported="false"
+45-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:29:13-37
+46            android:label="@string/app_name"
+46-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:30:13-45
+47            android:parentActivityName="com.moosich.player.MainActivity" />
+47-->/home/hashhpixel/Desktop/MoosicH/app/src/main/AndroidManifest.xml:31:13-55
+48
+49        <provider
+49-->[androidx.emoji2:emoji2:1.2.0] /home/hashhpixel/.gradle/caches/transforms-3/d07bbf7a775faf83e69efa44a1db5f17/transformed/emoji2-1.2.0/AndroidManifest.xml:24:9-32:20
+50            android:name="androidx.startup.InitializationProvider"
+50-->[androidx.emoji2:emoji2:1.2.0] /home/hashhpixel/.gradle/caches/transforms-3/d07bbf7a775faf83e69efa44a1db5f17/transformed/emoji2-1.2.0/AndroidManifest.xml:25:13-67
+51            android:authorities="com.moosich.player.androidx-startup"
+51-->[androidx.emoji2:emoji2:1.2.0] /home/hashhpixel/.gradle/caches/transforms-3/d07bbf7a775faf83e69efa44a1db5f17/transformed/emoji2-1.2.0/AndroidManifest.xml:26:13-68
+52            android:exported="false" >
+52-->[androidx.emoji2:emoji2:1.2.0] /home/hashhpixel/.gradle/caches/transforms-3/d07bbf7a775faf83e69efa44a1db5f17/transformed/emoji2-1.2.0/AndroidManifest.xml:27:13-37
+53            <meta-data
+53-->[androidx.emoji2:emoji2:1.2.0] /home/hashhpixel/.gradle/caches/transforms-3/d07bbf7a775faf83e69efa44a1db5f17/transformed/emoji2-1.2.0/AndroidManifest.xml:29:13-31:52
+54                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+54-->[androidx.emoji2:emoji2:1.2.0] /home/hashhpixel/.gradle/caches/transforms-3/d07bbf7a775faf83e69efa44a1db5f17/transformed/emoji2-1.2.0/AndroidManifest.xml:30:17-75
+55                android:value="androidx.startup" />
+55-->[androidx.emoji2:emoji2:1.2.0] /home/hashhpixel/.gradle/caches/transforms-3/d07bbf7a775faf83e69efa44a1db5f17/transformed/emoji2-1.2.0/AndroidManifest.xml:31:17-49
+56            <meta-data
+56-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/hashhpixel/.gradle/caches/transforms-3/f43f80a1c1e0a6484d16370a8bb41223/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:29:13-31:52
+57                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+57-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/hashhpixel/.gradle/caches/transforms-3/f43f80a1c1e0a6484d16370a8bb41223/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:30:17-78
+58                android:value="androidx.startup" />
+58-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/hashhpixel/.gradle/caches/transforms-3/f43f80a1c1e0a6484d16370a8bb41223/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:31:17-49
+59            <meta-data
+59-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:29:13-31:52
+60                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+60-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:30:17-85
+61                android:value="androidx.startup" />
+61-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:31:17-49
+62        </provider>
+63
+64        <receiver
+64-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:34:9-52:20
+65            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+65-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:35:13-76
+66            android:directBootAware="false"
+66-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:36:13-44
+67            android:enabled="true"
+67-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:37:13-35
+68            android:exported="true"
+68-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:38:13-36
+69            android:permission="android.permission.DUMP" >
+69-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:39:13-57
+70            <intent-filter>
+70-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:40:13-42:29
+71                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+71-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:41:17-91
+71-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:41:25-88
+72            </intent-filter>
+73            <intent-filter>
+73-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:43:13-45:29
+74                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+74-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:44:17-85
+74-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:44:25-82
+75            </intent-filter>
+76            <intent-filter>
+76-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:46:13-48:29
+77                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+77-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:47:17-88
+77-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:47:25-85
+78            </intent-filter>
+79            <intent-filter>
+79-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:49:13-51:29
+80                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+80-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:50:17-95
+80-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/hashhpixel/.gradle/caches/transforms-3/ee76d6e4fb4e48e9521f1ae8312b8a49/transformed/profileinstaller-1.3.0/AndroidManifest.xml:50:25-92
+81            </intent-filter>
+82        </receiver>
+83    </application>
+84
+85</manifest>
