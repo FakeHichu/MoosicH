@@ -4,9 +4,6 @@
 # Build outputs
 /build/
 
-# IDE specific
-/.idea/
-
 # Local properties (Android)
 local.properties
 
@@ -44,6 +41,9 @@ local.properties
 # Xcode project files (user-specific, typically not committed)
 *.xcodeproj/
 *.xcworkspace/
-DerivedData/
+DerivedData/*
 
 *.hprof
+
+# Android build intermediates and outputs (auto-generated, not for git tracking)
+/app/build/
