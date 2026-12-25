@@ -1,4 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="color_accent">#FFBB86FC</color>
+    <color name="color_background">#FF000000</color>
+    <color name="color_on_background">#FFFFFFFF</color>
+    <color name="color_on_primary">#FFFFFFFF</color>
+    <color name="color_on_secondary">#FFFFFFFF</color>
+    <color name="color_on_surface">#BBFFFFFF</color>
+    <color name="color_primary">#FFBB86FC</color>
+    <color name="color_primary_variant">#FF6A1B9A</color>
+    <color name="color_secondary">#FF00D1C1</color>
+    <color name="color_secondary_variant">#FF009688</color>
+    <color name="color_surface">#FF111111</color>
+    <dimen name="padding_12">12dp</dimen>
+    <dimen name="padding_16">16dp</dimen>
+    <dimen name="padding_24">24dp</dimen>
+    <dimen name="padding_8">8dp</dimen>
+    <dimen name="text_size_large">16sp</dimen>
+    <dimen name="text_size_medium">14sp</dimen>
+    <dimen name="text_size_small">12sp</dimen>
+    <dimen name="text_size_xlarge">20sp</dimen>
     <string name="app_name">MoosicH</string>
+    <style name="CalendarEvent" parent="Widget.MaterialComponents.TextView">
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+    <style name="Theme.MoosicH" parent="Theme.Material3.DayNight.NoActionBar">
+        
+        <item name="colorPrimary">?attr/colorSurface</item>
+        <item name="colorPrimaryVariant">?attr/colorSurface</item>
+        <item name="colorOnPrimary">?attr/colorOnBackground</item>
+        
+        <item name="colorSecondary">?attr/colorAccent</item>
+        <item name="colorSecondaryVariant">?attr/colorAccent</item>
+        <item name="colorOnSecondary">?attr/colorOnBackground</item>
+        
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+    </style>
+    <style name="Theme.MoosicH.NoActionBar" parent="Theme.MoosicH">
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+    </style>
+    <style name="Theme.MoosicH.Splash" parent="Theme.MoosicH">
+        <item name="android:windowBackground">@drawable/splash_screen</item>
+    </style>
 </resources>

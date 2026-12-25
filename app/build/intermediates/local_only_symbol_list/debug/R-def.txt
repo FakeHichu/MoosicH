@@ -1,4 +1,31 @@
 R_DEF: Internal format may change without notice
 local
-drawable ic_launcher
+color color_accent
+color color_background
+color color_on_background
+color color_on_primary
+color color_on_secondary
+color color_on_surface
+color color_primary
+color color_primary_variant
+color color_secondary
+color color_secondary_variant
+color color_surface
+dimen padding_12
+dimen padding_16
+dimen padding_24
+dimen padding_8
+dimen text_size_large
+dimen text_size_medium
+dimen text_size_small
+dimen text_size_xlarge
+drawable splash_screen
+mipmap ic_launcher
+mipmap ic_launcher_round
 string app_name
+style CalendarEvent
+style Theme.MoosicH
+style Theme.MoosicH.NoActionBar
+style Theme.MoosicH.Splash
+xml backup_rules
+xml data_extraction_rules
