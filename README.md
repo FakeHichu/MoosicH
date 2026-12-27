@@ -1,173 +1,66 @@
-# MoosicH — Your Music. Your Player. Your Style.
+# MoosicH
 
-MoosicH is a native Android music player focused on offline music playback, a clean listening experience and deep visual customization.
+**Android 0.2.0** · [Verification and device coverage](VERIFICATION.md)
 
-## Project Goals
+An offline Android music player with six customizable player layouts. The first launch offers Android audio access or a folder picker. The library comes from the device. No account or network connection is needed for playback.
 
-- Play locally stored music discovered via Android MediaStore.
-- Organize and browse music library (songs, albums, artists).
-- Provide reliable background playback using Media3/ExoPlayer.
-- Deliver a polished Now Playing experience with playback controls.
-- Support playlists and queue operations as implementation progresses.
-- Offer complete visual skin transformations inspired by classic desktop music players.
-- Allow users to customize, import and export skins.
-- Keep the experience offline-first — no network dependencies.
-- Prioritize performance, stability and a beautiful AMOLED-friendly interface.
+## Listening
 
-## Technology Stack
+- Browse songs, albums, artists, genres and folders. Search locally, sort in either direction, hide folders or add a Storage Access Framework source.
+- Select a track to play the current selection. The song menu offers favourites, play next, add to queue and add to playlist. The mini-player reopens Now Playing.
+- Now Playing includes seeking, shuffle, repeat, speed, stop after track, ratings, a queue editor, lyrics, audio controls and a visualizer. Queue order is the Media3 timeline order. Shuffle changes traversal.
+- Create and reorder playlists, import M3U files, export M3U8 files or save the queue. Playlist membership uses unique content URIs. Recently played and most played count listens after at least five seconds and 80% progress.
+- Attach a local LRC or text file in Lyrics. Basic ID3v2.3/2.4 USLT frames are also supported. A chosen text file is copied to private app storage. Choose **Use embedded** to clear that copy.
+- Audio includes a sleep timer with optional fade, ReplayGain where tags are available, EQ presets, custom curves and device-dependent effects. The visualizer uses decoded PCM during playback. It requires no microphone permission.
 
-- **Language**: Kotlin 1.9+ (JVM target 1.8)
-- **Android SDK**: Min SDK 23, Compile/Target SDK 34
-- **Build System**: Gradle with Android Gradle Plugin
-- **Playback**: AndroidX Media3 1.2.1 ExoPlayer (single ExoPlayer instance in service)
-- **Local Library**: Android MediaStore scanning with version-aware permissions
-  - READ_MEDIA_AUDIO (Android 13+, API 33+)
-  - READ_EXTERNAL_STORAGE (Android 6–32, API 23–32)
-- **UI**: Native Android Views / XML (not Jetpack Compose)
-- **Architecture**: MVVM-inspired — UI -> Repository -> MediaStore/Playback
-- **DataStore/Preferences**: Not currently used; shared preferences via repository pattern
-- **Dependency Management**: Version catalog in `gradle/libs.versions.toml`
+## Skin Studio
 
-## Project Structure
+| Skin | Player design |
+| --- | --- |
+| Obsidian | Black canvas, spacious cover and restrained controls |
+| Neon Wave | Compact display, digital clock, segmented seek bar and upcoming tracks |
+| Aurora | Wide artwork, atmospheric backdrop and overlaid track text |
+| Retro Deck | Round artwork, speed dial, frequency meters and needle display |
+| Paper | Warm, asymmetric layout with serif type and a queue counter |
+| Cyber | Circular spectrum, neon accents and a compact artwork strip |
 
-```
-MoosicH/
-├── README.md              — Project overview, goals, setup and status
-├── LICENSE
-├── CONTRIBUTING.md        — Contribution guidelines (if applicable)
-├── AGENTS.md              — OpenCode agent configuration
-├── PROJECT_SPEC.md        — Project specification
-├── TASKS.md               — Task breakdown and ownership
-├── DECISIONS.md           — Architectural decisions
-├── settings.gradle.kts    — Gradle multi-module configuration
-├── build.gradle.kts       — App-level build configuration
-├── gradle/              — Gradle wrapper and scripts
-├── app/
-│   ├── src/
-│   │   └── main/
-│   │       ├── AndroidManifest.xml
-│   │       ├── java/com/moosich/player/
-│   │       │   ├── model/           — Track, PlaybackState, SourceType, etc.
-│   │       │   ├── repository/      — LibraryRepository, PlaybackRepository, etc.
-│   │       │   ├── playback/        — AudioService, PlaybackRepositoryImpl
-│   │       │   ├── MainActivity.kt
-│   │       │   └── res/             — layouts, drawables, values
-│   │       └── res/
-│   │           ├── layout/          — activity_main.xml, queue_activity.xml
-│   │           ├── drawable/        — ic_launcher, ic_pause_white, ic_play_arrow_white
-│   │           └── values/          — strings.xml
-│   └── build/                 — Generated build outputs
-├── gradle/
-│   ├── wrapper/
-│   │   └── grad-wrapper.jar
-│   └── gradle-wrapper.properties
-├── gradle.properties
-├── gradle/libs.versions.toml
-├── settings.gradle.kts
-├── skills-lock.json
-├── .agents/               — OpenCode skill definitions
-└── .opencode/             — OpenCode skills and configuration
-```
+Pick **Edit** to preview changes to the layout, palette, typography, controls, motion, spacing and artwork. Editing a built-in creates a separate skin. Use the options menu to duplicate, export or delete a custom skin. Changing its name in the editor renames it. Import opens a preview with a fresh identifier.
 
-### Key source packages
+A version 1 `.mooskin` is a ZIP containing only `manifest.json` and `skin.json`. The archive is limited to 64 KiB and each expanded file to 8 KiB. Local TTF and OTF font grants stay on the device. Export uses the chosen system font fallback. Packages with arbitrary assets or scripts are rejected.
 
-| Package | Responsibility |
-|---|---|
-| `com.moosich.player.model` | Domain data models (Track, PlaybackState, SourceType, RepeatMode, EqProfile, SkinConfig, BandGain, Queue, Playlist) |
-| `com.moosich.player.repository` | MediaStore library scanning, search, sorting, album/artist extraction |
-| `com.moosich.player.playback.app` | PlaybackRepositoryImpl — connects UI to AudioService via MediaController/SessionToken |
-| `com.moosich.player.playback.service` | AudioService — single ExoPlayer instance, foreground service with MediaSession |
-| `com.moosich.player.MainActivity` | Primary UI screen with tab navigation (Songs/Albums/Artists/Search) |
-| `com.moosich.player.repository.LibraryRepositoryImpl` | Full MediaStore scanner with version-aware permissions, enhanced metadata extraction |
+## Local storage
 
-## Building the Project
+Settings can save a metadata ZIP including playlists, favourites, ratings, the last 1,000 plays, portable custom skins, active skin and sort preferences. Merge keeps existing entries. Replace is destructive and requires explicit selection. Keep the original backup until the result has been checked. Audio, attached lyrics, font files, EQ settings and folder permissions are outside the backup. Content URIs can change after moving files or changing devices.
 
-From the repository root:
+## Build and test
 
-```bash
+Use JDK 17, Android SDK 34 and the included Gradle wrapper. Set `ANDROID_HOME` or configure `sdk.dir` in an untracked `local.properties`. The first build downloads dependencies and Robolectric's Android runtime.
+
+```sh
 ./gradlew clean
 ./gradlew :app:compileDebugKotlin
 ./gradlew :app:testDebugUnitTest --rerun-tasks
 ./gradlew :app:assembleDebug
+./gradlew :app:lintDebug
+./gradlew :app:assembleRelease
+adb devices -l
+adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The debug APK is generated at:
-`app/build/outputs/apk/debug/app-debug.apk` (approximately 6MB).
+Replace `SERIAL` with the device identifier from ADB. The debug APK supports in-place updates when the installed build uses the same signing key.
 
-### Installing via ADB
+Run the Android tests on an isolated emulator with a clean install. The session test changes the playback queue. Gradle's connected test task can uninstall the app after testing, so disconnect personal devices first.
 
-```bash
-adb install app/build/outputs/apk/debug/app-debug.apk
+```sh
+./gradlew :app:connectedDebugAndroidTest
 ```
 
-## Development Principles
+The package is `com.moosich.player`, with min SDK 23 and compile/target SDK 34. The release build is unsigned. No signing key is included. See [verification](VERIFICATION.md) for the tested scope and device limitations.
 
-- **Native Android only** — No Kotlin Multiplatform, no iOS shared modules, no Jetpack Compose in the Android UI.
-- **Offline-first architecture** — All music discovery uses Android MediaStore; no online catalog browsing or streaming.
-- **Media3-based playback** — Single ExoPlayer instance owned by AudioService (foreground service with mediaPlayback type).
-- **Separation of concerns** — UI (MainActivity), playback control (PlaybackRepositoryImpl/AudioService), and library scanning (LibraryRepositoryImpl) are kept in separate packages.
-- **Version-aware runtime permissions** — READ_MEDIA_AUDIO for Android 13+, READ_EXTERNAL_STORAGE for Android 6–32. Permission denial gracefully returns empty results, not crashes.
-- **Safe skin package import/export** — Skin system is planned; existing code supports the architecture but default skin is the minimal implementation.
-- **Test verification** — All changes must pass `./gradlew :app:testDebugUnitTest --rerun-tasks` before acceptance.
-- **No unnecessary dependency upgrades** — Current stack is intentionally locked; dependency changes require justification and integrator approval.
+## Architecture
 
-## Project Status
+The single `:app` module uses Kotlin, Compose Material 3, ViewModels, Flow and manual dependency wiring. Sources live under `app/src/main/kotlin/com/moosich/player`. `MoosicHApplication` provides shared repositories and caches. `AppNavHost` coordinates the five tabs, player and secondary destinations. `AudioService` owns the only ExoPlayer and publishes a Media3 1.2.1 MediaSession. UI and widget commands travel through a MediaController. A bounded bitmap cache handles local covers.
 
-The implementation is functional at the build/test level. All mandatory Gradle commands succeed:
+MediaStore and user-selected document trees supply tracks. SQLite schema 1 stores ordered playlists, favourites and listening history. Preferences DataStore stores settings, ratings, queue checkpoints and skins. Upgrades to the collection schema require an explicit migration.
 
-- `./gradlew clean` — SUCCESS
-- `./gradlew :app:compileDebugKotlin` — SUCCESS
-- `./gradlew :app:testDebugUnitTest --rerun-tasks` — **22/22 tests passing**
-- `./gradlew :app:assembleDebug` — SUCCESS
-
-Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (~6MB)
-
-### Implemented and verified (build/test level)
-
-- Application launches without crashes
-- Media3 1.2.1 architecture intact (single AudioService with ExoPlayer)
-- MainActivity connects to AudioService via SessionToken/MediaController
-- Real audio files loaded from device via MediaStore scanning
-- Songs screen displays and plays tracks
-- Albums screen shows albums from MediaStore
-- Artists screen shows artists from MediaStore
-- Local search filters library by title/artist/album
-- 22 unit tests pass across 7 test classes
-- Permission handling is version-aware
-- Lifecycle handling is safe (resources released properly)
-
-### Implemented but not device-verified
-
-- Full playback controls on device (play/pause/seek/skip)
-- SessionToken/MediaController resolution on physical device
-- Shuffle/repeat UI toggles
-- Queue screen UI
-- Background playback behavior
-
-### Planned / In Progress
-
-- Winamp-inspired skin system with import/export
-- Advanced AMOLED visual customization
-- Queue persistence and enhanced Now Playing
-- Additional sorting and filter options
-
-## Prohibited
-
-- Kotlin Multiplatform or iOS shared modules
-- Jetpack Compose in the Android UI
-- Online music search or catalog browsing
-- Streaming or remote audio playback
-- Cloud sync or user accounts
-- Analytics or crash-reporting SDK
-- Social features or skin marketplace
-- Lyrics scraping from websites
-- Wear OS, Android Auto or casting
-- Microphone input for visualizer
-- DRM or copy-protection circumvention
-- Hardcoded colors, dimensions or theme values in feature screens (all theming must come from project tokens)
-- Fake data, placeholder controls or hardcoded demo tracks in production code paths
-- Network permissions or analytics SDK (not needed for local-first V1)
-
----
-
-*MoosicH — Your Music. Your Player. Your Style.*
+The original planning documents describe possible implementations. [Decision D-025](DECISIONS.md#d-025--android-completion-mission) records integration choices for this checkout.

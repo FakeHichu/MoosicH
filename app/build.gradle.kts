@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.serialization") version "1.9.23"
 }
 
 repositories {
@@ -14,29 +15,41 @@ android {
     defaultConfig {
         minSdk = 23
         targetSdk = 34
+        versionCode = 2
+        versionName = "0.2.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    kotlinOptions {
-        jvmTarget = "1.8"
+    testOptions.unitTests.isIncludeAndroidResources = true
+    testOptions.unitTests.all {
+        it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+        it.maxHeapSize = "1024m"
     }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    composeOptions { kotlinCompilerExtensionVersion = "1.5.13" }
+    kotlinOptions { jvmTarget = "1.8" }
 }
 
 dependencies {
-    // Media3 ExoPlayer 1.2.1 (compatible version)
-    implementation("androidx.media3:media3-exoplayer:1.2.1")
-    implementation("androidx.media3:media3-session:1.2.1")
-    implementation("androidx.media3:media3-common:1.2.1")
-
-    // AndroidX Core libraries
-    implementation("androidx.appcompat:appcompat:1.6.1")
-    implementation("androidx.core:core-ktx:1.13.0")
-
-    // JUnit 4.13.2 for local unit tests
-    testImplementation("junit:junit:4.13.2")
-
-    // Kotlin coroutines core for Flow/StateFlow
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.1")
-
-    // AndroidX Activity and Fragment
-    implementation("androidx.activity:activity-ktx:1.8.0")
-    implementation("androidx.fragment:fragment-ktx:1.6.0")
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.session)
+    implementation(libs.core)
+    implementation(libs.activity)
+    implementation(libs.lifecycle.compose)
+    implementation(libs.viewmodels)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.material3)
+    implementation(libs.icons)
+    implementation(libs.animation)
+    implementation(libs.json)
+    implementation(libs.preferences)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.ui.test)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.runner)
+    androidTestImplementation(libs.ui.test)
 }

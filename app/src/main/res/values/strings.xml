@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">MoosicH</string>
+    <string name="no_track">No track selected</string>
+    <string name="unknown_artist">Unknown Artist</string>
+</resources>

@@ -1,5 +1,7 @@
 # MoosicH — Task List
 
+> **Android 0.2.0** · Integration and release QA (MH-019 and MH-030) are in review. See [verification results](VERIFICATION.md) for implemented features, device coverage and outstanding checks. The original work breakdown below retains its planning statuses. [D-025](DECISIONS.md#d-025--android-completion-mission) records changes to storage, UI and playback integration.
+
 > Owner legend: **INT** = Integrator · **A** = Agent A (Library data) · **B** = Agent B (Playback engine) · **C** = Agent C (Skin Studio) · **D** = Agent D (Library UI) · **E** = Agent E (Player UI) · **F** = Agent F (Lyrics & visualizer)
 >
 > Status values: `BACKLOG` · `READY` · `IN_PROGRESS` · `REVIEW` · `BLOCKED` · `DONE`
