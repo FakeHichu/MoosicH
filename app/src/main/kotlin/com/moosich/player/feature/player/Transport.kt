@@ -19,8 +19,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 import com.moosich.player.core.Dimensions.small
 import com.moosich.player.core.Dimensions.fine
 import com.moosich.player.core.Dimensions.target
@@ -42,11 +40,12 @@ internal fun Key(
     description: String,
     icon: ImageVector,
     active: Boolean = false,
+    large: Boolean = false,
     action: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    IconButton(onClick = action) {
-        Icon(icon, description, tint = if (active) c.tertiary else c.onSurface)
+    IconButton(onClick = action, modifier = Modifier.size(if (large) target + inset else target)) {
+        Icon(icon, description, Modifier.size(if (large) margin + gap else margin), tint = if (active) c.tertiary else c.onSurface)
     }
 }
 
@@ -58,7 +57,7 @@ internal fun PlayButton(player: PlaybackRepository, playing: Boolean, mini: Bool
     val outline = skin.buttons == ButtonStyle.OUTLINE
     val label = if (playing) "Pause" else "Play"
     Box(
-        Modifier.size(if (mini) target else target + margin)
+        Modifier.size(if (mini) target else if (skin.largeControls) target + margin + inset else target + margin)
             .shadow(if (skin.shadow) small else small * 0, skin.controlShape)
             .clip(skin.controlShape)
             .background(if (outline) c.surface else c.tertiary)
@@ -75,7 +74,7 @@ internal fun PlayButton(player: PlaybackRepository, playing: Boolean, mini: Bool
             } else {
                 if (it) Icons.Rounded.PauseCircleOutline else Icons.Rounded.PlayCircleOutline
             }
-            Icon(icon, null, Modifier.size(if (mini) margin + small else target),
+            Icon(icon, null, Modifier.size(if (mini) margin + small else if (skin.largeControls) target + gap else target),
                 tint = if (outline) c.tertiary else c.onTertiary)
         }
     }
@@ -86,17 +85,11 @@ internal fun Transport(player: PlaybackRepository, state: PlaybackState) {
     val c = MaterialTheme.colorScheme
     val skin = LocalSkin.current
     val keys = skin.buttons == ButtonStyle.KEY
-    Row(
-        Modifier.fillMaxWidth().then(if (keys) Modifier.clip(skin.controlShape).background(c.surface)
-            .padding(vertical = gap) else Modifier),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly
-    ) {
+    val shuffle: @Composable () -> Unit = {
         Key(if (state.shuffleEnabled) "Disable shuffle" else "Enable shuffle",
             Icons.Rounded.Shuffle, state.shuffleEnabled) { player.setShuffleEnabled(!state.shuffleEnabled) }
-        Key("Previous", Icons.Rounded.SkipPrevious, action = player::skipToPrevious)
-        PlayButton(player, state.isPlaying)
-        Key("Next", Icons.Rounded.SkipNext, action = player::skipToNext)
+    }
+    val repeatMode: @Composable () -> Unit = {
         Key("Repeat ${state.repeatMode.name.lowercase()}. Change repeat mode",
             if (state.repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
             state.repeatMode != RepeatMode.OFF) {
@@ -107,6 +100,25 @@ internal fun Transport(player: PlaybackRepository, state: PlaybackState) {
             })
         }
     }
+    BoxWithConstraints(Modifier.fillMaxWidth().then(if (keys) Modifier.clip(skin.controlShape)
+        .background(c.surface).padding(vertical = gap) else Modifier)) {
+        val minimumWidth = target * 5 + margin + if (skin.largeControls) inset * 3 else inset * 0
+        val narrow = maxWidth < minimumWidth
+        Column {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).widthIn(min = this@BoxWithConstraints.maxWidth),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+                if (!narrow) shuffle()
+                Key("Previous", Icons.Rounded.SkipPrevious, large = skin.largeControls, action = player::skipToPrevious)
+                PlayButton(player, state.isPlaying)
+                Key("Next", Icons.Rounded.SkipNext, large = skin.largeControls, action = player::skipToNext)
+                if (!narrow) repeatMode()
+            }
+            if (narrow) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                shuffle()
+                repeatMode()
+            }
+        }
+    }
 }
 
 @Composable
@@ -115,8 +127,8 @@ internal fun Timeline(player: PlaybackRepository, state: PlaybackState) {
     val style = LocalSkin.current.progress
     val length = state.durationMs.coerceAtLeast(0L)
     var scrub by remember(state.currentTrack?.mediaUri, state.currentQueueIndex) { mutableStateOf<Float?>(null) }
-    val fraction = scrub ?: (state.positionMs.toFloat() / length.coerceAtLeast(1L)).coerceIn(0f, 1f)
-    val position = (fraction * length).toLong()
+    val fraction = scrub ?: if (length == 0L) 0f else (state.positionMs.toFloat() / length).coerceIn(0f, 1f)
+    val position = scrub?.let { (it * length).toLong() } ?: state.positionMs
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxWidth().height(inset).padding(horizontal = inset)) {
             val y = center.y
@@ -163,7 +175,7 @@ internal fun Timeline(player: PlaybackRepository, state: PlaybackState) {
         )
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = inset), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(clock(position), fontFamily = FontFamily.Monospace, color = c.tertiary)
-        Text("−${clock(length - position)}", fontFamily = FontFamily.Monospace, color = c.onSurfaceVariant)
+        Text(clock(position), fontFamily = skinFont(LocalSkin.current.timeType), color = c.tertiary)
+        Text(if (length > 0) "−${clock(length - position)}" else "–:––", fontFamily = skinFont(LocalSkin.current.timeType), color = c.onSurfaceVariant)
     }
 }

@@ -7,8 +7,39 @@ data class LibraryOptions(
     val descending: Boolean = false,
     val grid: Boolean = true,
     val recent: List<String> = emptyList(),
-    val suggestedDismissed: Boolean = false
+    val suggestedDismissed: Boolean = false,
+    val homeOrder: List<HomeSection> = HomeSection.entries,
+    val hiddenHome: Set<HomeSection> = emptySet(),
+    val otherGrids: Set<Category> = emptySet()
 ) {
+    fun moveHome(section: HomeSection, delta: Int): LibraryOptions {
+        val from = homeOrder.indexOf(section)
+        val to = from + delta
+        if (from < 0 || to !in homeOrder.indices) return this
+        return copy(homeOrder = homeOrder.toMutableList().apply {
+            removeAt(from)
+            add(to, section)
+        })
+    }
+
+    fun toggleHome(section: HomeSection) = copy(
+        hiddenHome = if (section in hiddenHome) hiddenHome - section else hiddenHome + section
+    )
+
+    fun resetHome() = copy(homeOrder = HomeSection.entries, hiddenHome = emptySet())
+
+    fun gridFor(category: Category) = when (category) {
+        Category.Albums -> grid
+        Category.Songs -> false
+        else -> category in otherGrids
+    }
+
+    fun toggleGrid(category: Category) = when (category) {
+        Category.Albums -> copy(grid = !grid)
+        Category.Songs -> this
+        else -> copy(otherGrids = if (gridFor(category)) otherGrids - category else otherGrids + category)
+    }
+
     fun remember(query: String): LibraryOptions {
         val term = query.trim().take(128)
         return if (term.isEmpty()) this else copy(
@@ -32,6 +63,15 @@ data class LibraryOptions(
     companion object {
         val albumOrder = compareBy<Track>({ it.album?.lowercase() }, { it.discNumber }, { it.trackNumber })
         fun rating(value: Int) = value.coerceIn(0, 5)
+    }
+}
+
+enum class HomeSection {
+    Lead, Recent, Added, Favorites, Frequent, Playlists;
+
+    companion object {
+        fun restoreOrder(names: List<String>): List<HomeSection> =
+            (names.mapNotNull { name -> entries.find { it.name == name } } + entries).distinct()
     }
 }
 

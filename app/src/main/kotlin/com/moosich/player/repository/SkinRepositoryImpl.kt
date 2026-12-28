@@ -43,9 +43,40 @@ class SkinRepositoryImpl(context: Context) : SkinRepository {
         store.edit { it[reduced] = reduce }
     }
 
-    override fun observeActiveSkin() = data.map { prefs ->
-        prefs[active]?.let { prefs.lookup(it) } ?: SkinPresets.obsidian
+    private val paused = androidx.datastore.preferences.core.booleanPreferencesKey("rules_paused")
+    private fun target(rule: SkinRule) = stringPreferencesKey("rule_${rule.name}")
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    override val skinSelection = data.flatMapLatest { prefs ->
+        val manual = prefs[active]?.let { prefs.lookup(it) } ?: SkinPresets.obsidian
+        val targets = SkinRule.entries.mapNotNull { rule ->
+            prefs[target(rule)]?.let { prefs.lookup(it) }?.let { rule to it }
+        }.toMap()
+        val ids = targets.mapValues { it.value.id }
+        val stopped = prefs[paused] == true && targets.isNotEmpty()
+        val clock = if (!stopped && targets.keys.any { it != SkinRule.Headphones }) app.localHour() else flowOf(0)
+        val devices = if (!stopped && SkinRule.Headphones in ids) app.headphonesConnected() else flowOf(false)
+        combine(clock, devices) { hour, connected ->
+            val rule = selectSkinRule(hour, connected, ids, stopped)
+            SkinSelection(rule?.let { targets[it] } ?: manual, ids, stopped, rule)
+        }
     }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
+    override fun observeActiveSkin() = skinSelection.map { it.skin }.distinctUntilChanged()
+
+    override suspend fun setSkinTarget(rule: SkinRule, skinId: String?) {
+        store.edit { prefs ->
+            if (skinId == null) prefs.remove(target(rule)) else {
+                require(prefs.lookup(skinId) != null)
+                prefs[target(rule)] = skinId
+            }
+            if (SkinRule.entries.none { prefs[target(it)] != null }) prefs.remove(paused)
+        }
+    }
+
+    override suspend fun pauseSkinRules(paused: Boolean) {
+        store.edit { it[this.paused] = paused }
+    }
 
     override fun observeCustomSkins() = data.map { prefs ->
         prefs.asMap().keys.filter { it.name.startsWith("custom_") }
@@ -57,6 +88,7 @@ class SkinRepositoryImpl(context: Context) : SkinRepository {
         store.edit {
             require(it.lookup(skinId) != null)
             it[active] = skinId
+            if (SkinRule.entries.any { rule -> it[target(rule)] != null }) it[paused] = true
         }
     }
 
@@ -73,6 +105,10 @@ class SkinRepositoryImpl(context: Context) : SkinRepository {
     override suspend fun deleteCustomSkin(skinId: String) {
         require(SkinPresets.all.none { it.id == skinId })
         store.edit {
+            for (rule in SkinRule.entries) {
+                if (it[target(rule)] == skinId) it.remove(target(rule))
+            }
+            if (SkinRule.entries.none { rule -> it[target(rule)] != null }) it.remove(paused)
             it.remove(config(skinId))
             it.remove(font(skinId))
             if (it[active] == skinId) it.remove(active)
@@ -88,6 +124,12 @@ class SkinRepositoryImpl(context: Context) : SkinRepository {
     override suspend fun exportSkin(skin: SkinConfig, uri: String) = withContext(Dispatchers.IO) {
         requireNotNull(app.contentResolver.openOutputStream(Uri.parse(uri), "wt")).use {
             SkinPackage.write(skin, it)
+        }
+    }
+
+    override suspend fun exportLegacySkin(skin: SkinConfig, uri: String) = withContext(Dispatchers.IO) {
+        requireNotNull(app.contentResolver.openOutputStream(Uri.parse(uri), "wt")).use {
+            SkinPackage.writeLegacy(skin, it)
         }
     }
 

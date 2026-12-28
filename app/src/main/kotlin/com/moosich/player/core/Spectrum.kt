@@ -39,10 +39,16 @@ fun Spectrum(player: PlaybackRepository, modifier: Modifier, style: VisualizerSt
             fallback = true
         }
     }
+    val skin = LocalSkin.current
+    val density = skin.density.coerceIn(8, 24)
+    val gain = skin.sensitivity.coerceIn(25, 200) / 100f
+    val thickness = skin.stroke.coerceIn(50, 200) / 100f
     val accent = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
+    val path = remember { Path() }
+    val gradient = remember(accent, secondary) { Brush.horizontalGradient(listOf(accent, secondary)) }
     Box(modifier, contentAlignment = androidx.compose.ui.Alignment.Center) {
-        if (levels.isEmpty() && fallback) {
+        if (state.isPlaying && levels.isEmpty() && fallback) {
             val motion = LocalSkin.current.motion
             val phase = if (motion) rememberInfiniteTransition(label = "Ambient").animateFloat(
                 0f, (2 * PI).toFloat(), infiniteRepeatable(tween(6000, easing = LinearEasing)), label = "Orbit"
@@ -53,37 +59,47 @@ fun Spectrum(player: PlaybackRepository, modifier: Modifier, style: VisualizerSt
                         val angle = phase.value + n * (2 * PI.toFloat() / 3)
                         val offset = Offset(cos(angle), sin(angle)) * (size.minDimension * .11f)
                         drawCircle(lerp(accent, secondary, n / 2f), size.minDimension * .33f, center + offset,
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(Dimensions.fine.toPx()))
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(Dimensions.fine.toPx() * thickness))
                     }
                 }
                 Text("Decorative • Audio analysis unavailable", style = MaterialTheme.typography.labelMedium)
             }
-        } else if (levels.isEmpty()) {
+        } else if (!state.isPlaying || levels.isEmpty()) {
             Text(if (state.isPlaying) "Waiting for audio" else "Playback paused", style = MaterialTheme.typography.labelMedium)
         } else Canvas(Modifier.fillMaxSize().semantics { contentDescription = if (wave) "Audio waveform" else "Audio spectrum" }) {
             val data = levels
-            val stride = size.width / data.size
-            val path = Path()
-            data.forEachIndexed { i, value ->
-                val fraction = i.toFloat() / data.size
-                val color = lerp(accent, secondary, fraction)
+            if (data.isEmpty()) return@Canvas
+            val count = if (wave) max(1, data.size * density / 24) else min(data.size, density)
+            val stride = size.width / count
+            if (wave) path.reset()
+            repeat(count) { i ->
+                val fraction = i.toFloat() / max(1, count - 1)
+                val sample = if (wave) data[(fraction * data.lastIndex).roundToInt()] else {
+                    var peak = 0f
+                    for (bin in i * data.size / count until (i + 1) * data.size / count) {
+                        peak = max(peak, data[bin])
+                    }
+                    peak
+                }
+                val value = if (sample.isFinite()) sample * gain else 0f
+                val color = if (wave) accent else lerp(accent, secondary, fraction)
                 val amplitude = value.coerceIn(0f, 1f)
                 val x = (i + .5f) * stride
                 when (style) {
                     VisualizerStyle.CIRCLE -> {
-                        val angle = fraction * 2 * PI.toFloat()
+                        val angle = i.toFloat() / count * 2 * PI.toFloat()
                         val unit = Offset(sin(angle), -cos(angle)) * size.minDimension
                         drawLine(color, center + unit * .23f, center + unit * (.24f + amplitude * .24f),
-                            size.minDimension / data.size, StrokeCap.Round)
+                            size.minDimension / count * thickness, StrokeCap.Round)
                     }
                     VisualizerStyle.WAVE -> {
                         val y = center.y * (1 - value.coerceIn(-1f, 1f) * .9f)
                         if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                     }
-                    else -> drawLine(color, Offset(x, size.height), Offset(x, size.height * (.98f - amplitude * .96f)), stride * .68f)
+                    else -> drawLine(color, Offset(x, size.height), Offset(x, size.height * (.98f - amplitude * .96f)), stride * .68f * thickness)
                 }
             }
-            if (style == VisualizerStyle.WAVE) drawPath(path, accent, style = androidx.compose.ui.graphics.drawscope.Stroke(Dimensions.fine.toPx()))
+            if (style == VisualizerStyle.WAVE) drawPath(path, gradient, style = androidx.compose.ui.graphics.drawscope.Stroke(Dimensions.fine.toPx() * thickness))
         }
     }
 }

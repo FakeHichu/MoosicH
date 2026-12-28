@@ -12,7 +12,7 @@ import java.util.zip.ZipOutputStream
 import kotlin.math.pow
 
 /**
- * Version 1 is a data-only ZIP. Both compressed input and inflated entries are bounded.
+ * Each version is a data-only ZIP. Both compressed input and inflated entries are bounded.
  * No paths are resolved on disk, and file grants never cross the package boundary.
  */
 object SkinPackage {
@@ -22,8 +22,17 @@ object SkinPackage {
     private val identifier = Regex("[a-zA-Z0-9_-]{1,64}")
     private val rgb = Regex("#[0-9a-fA-F]{6}")
 
-    fun encode(s: SkinConfig): String = buildJsonObject {
-        put("version", 1)
+    fun encode(s: SkinConfig): String = encodeVersion(s, 2)
+
+    private fun classic(layout: PlayerLayout) = when (layout) {
+        PlayerLayout.SPINDLE -> PlayerLayout.HARDWARE
+        PlayerLayout.VERSE -> PlayerLayout.IMMERSIVE
+        PlayerLayout.SETLIST -> PlayerLayout.COMPACT
+        else -> layout
+    }
+
+    private fun encodeVersion(s: SkinConfig, version: Int) = buildJsonObject {
+        put("version", version)
         put("id", s.id)
         put("name", s.name)
         fun color(key: String, argb: Long) {
@@ -40,7 +49,7 @@ object SkinPackage {
         put("radius", s.cornerRadiusDp)
         put("art", s.artworkShape.name)
         put("visualizer", s.visualizerStyle.name)
-        put("layout", s.layout.name)
+        put("layout", if (version == 1) classic(s.layout).name else s.layout.name)
         put("type", s.type.name)
         put("buttons", s.buttons.name)
         put("progress", s.progress.name)
@@ -49,8 +58,27 @@ object SkinPackage {
         put("spacing", s.spacingDp)
         put("border", s.border)
         put("shadow", s.shadow)
+        if (version == 2) {
+            put("colorMode", s.colorMode.name)
+            put("blendPercent", s.blendPercent)
+            put("lockedColors", s.lockedColors.joinToString(",") { it.name })
+            put("titleType", s.titleType?.name.orEmpty())
+            put("artistType", s.artistType?.name.orEmpty())
+            put("timeType", s.timeType?.name.orEmpty())
+            put("lyricType", s.lyricType?.name.orEmpty())
+            put("arrangement", s.arrangement.name)
+            put("largeControls", s.largeControls)
+            put("shortcuts", s.shortcuts.joinToString(",") { it.name })
+            put("miniStyle", s.miniStyle.name)
+            put("density", s.density)
+            put("sensitivity", s.sensitivity)
+            put("stroke", s.stroke)
+            put("artScale", s.artScale)
+            put("backdrop", s.backdrop.name)
+        }
     }.toString()
 
+    private val legacy by lazy { flat(encodeVersion(SkinPresets.obsidian, 1)).keys }
     private val allowed by lazy { flat(encode(SkinPresets.obsidian)).keys }
 
     // Reject duplicate fields and nesting before handing data to the general JSON parser.
@@ -77,14 +105,15 @@ object SkinPackage {
 
     fun decode(input: String): SkinConfig {
         val obj = flat(input)
-        require(obj.keys.all { it in allowed })
         fun string(key: String): String? = obj[key]?.jsonPrimitive?.also { require(it.isString) }?.content
         fun number(key: String) = obj[key]?.jsonPrimitive?.also { require(!it.isString) }
         fun color(key: String, default: Long) = string(key)?.let {
             require(rgb.matches(it))
             it.drop(1).toLong(16) or 0xFF000000L
         } ?: default
-        require(number("version")?.int == 1)
+        val version = requireNotNull(number("version")).int
+        require(version == 1 || version == 2)
+        require((if (version == 1) legacy else allowed).containsAll(obj.keys))
         val base = SkinPresets.obsidian
         val skin = base.copy(
             id = requireNotNull(string("id")),
@@ -108,8 +137,28 @@ object SkinPackage {
             gradient = number("gradient")?.boolean ?: base.gradient,
             spacingDp = number("spacing")?.int ?: base.spacingDp,
             border = number("border")?.boolean ?: base.border,
-            shadow = number("shadow")?.boolean ?: base.shadow
+            shadow = number("shadow")?.boolean ?: base.shadow,
+            colorMode = string("colorMode")?.let(ColorMode::valueOf) ?: base.colorMode,
+            blendPercent = number("blendPercent")?.int ?: base.blendPercent,
+            lockedColors = string("lockedColors")?.takeIf { it.isNotEmpty() }?.split(",")?.map(PaletteRole::valueOf)?.also { require(it.distinct().size == it.size) }.orEmpty().toSet(),
+            titleType = string("titleType")?.takeIf { it.isNotEmpty() }?.let(SkinType::valueOf),
+            artistType = string("artistType")?.takeIf { it.isNotEmpty() }?.let(SkinType::valueOf),
+            timeType = string("timeType")?.takeIf { it.isNotEmpty() }?.let(SkinType::valueOf),
+            lyricType = string("lyricType")?.takeIf { it.isNotEmpty() }?.let(SkinType::valueOf),
+            arrangement = string("arrangement")?.let(ArrangementStyle::valueOf) ?: base.arrangement,
+            largeControls = number("largeControls")?.boolean ?: base.largeControls,
+            shortcuts = string("shortcuts")?.takeIf { it.isNotEmpty() }?.split(",")?.map(Shortcut::valueOf)?.also { require(it.distinct().size == it.size) }.orEmpty(),
+            miniStyle = string("miniStyle")?.let(MiniStyle::valueOf) ?: base.miniStyle,
+            density = number("density")?.int ?: base.density,
+            sensitivity = number("sensitivity")?.int ?: base.sensitivity,
+            stroke = number("stroke")?.int ?: base.stroke,
+            artScale = number("artScale")?.int ?: base.artScale,
+            backdrop = string("backdrop")?.let(Backdrop::valueOf) ?: base.backdrop
         )
+        require(version == 2 || classic(skin.layout) == skin.layout)
+        require(skin.blendPercent in 0..100 && skin.shortcuts.size <= 3)
+        require(skin.density in 8..24 && skin.sensitivity in 25..200)
+        require(skin.stroke in 50..200 && skin.artScale in 65..100)
         require(identifier.matches(skin.id))
         require(skin.name.isNotBlank() && skin.name.length <= 48 && skin.name.none {
             it.isISOControl() || it.category == CharCategory.FORMAT || it == '\uFFFD'
@@ -136,8 +185,11 @@ object SkinPackage {
         return channel(16) * .2126 + channel(8) * .7152 + channel(0) * .0722
     }
 
-    fun write(skin: SkinConfig, output: OutputStream) {
-        val payload = encode(skin)
+    fun write(skin: SkinConfig, output: OutputStream) = archive(skin, output, 2)
+    fun writeLegacy(skin: SkinConfig, output: OutputStream) = archive(skin, output, 1)
+
+    private fun archive(skin: SkinConfig, output: OutputStream, version: Int) {
+        val payload = encodeVersion(skin, version)
         decode(payload)
         ZipOutputStream(output).use { zip ->
             fun entry(name: String, content: String) {
@@ -145,7 +197,7 @@ object SkinPackage {
                 zip.write(content.toByteArray())
                 zip.closeEntry()
             }
-            entry("manifest.json", """{"format":"mooskin","version":1}""")
+            entry("manifest.json", """{"format":"mooskin","version":$version}""")
             entry("skin.json", payload)
         }
     }
@@ -165,7 +217,7 @@ object SkinPackage {
         }
         val manifest = flat(data.getValue("manifest.json"))
         require(manifest.keys == setOf("format", "version"))
-        require(manifest["format"] == JsonPrimitive("mooskin") && manifest["version"] == JsonPrimitive(1))
+        require(manifest["format"] == JsonPrimitive("mooskin") && manifest["version"] == flat(data.getValue("skin.json"))["version"])
         return decode(data.getValue("skin.json"))
     }
 

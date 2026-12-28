@@ -44,6 +44,9 @@ class LibraryRepositoryImpl(context: Context) : LibraryRepository {
         val sort = stringPreferencesKey("sort")
         val descending = booleanPreferencesKey("descending")
         val grid = booleanPreferencesKey("grid")
+        val homeOrder = stringPreferencesKey("homeOrder")
+        val hiddenHome = stringSetPreferencesKey("hiddenHome")
+        val otherGrids = stringSetPreferencesKey("otherGrids")
         val recent = stringPreferencesKey("recent")
         val dismissed = booleanPreferencesKey("dismissed")
         const val RATING = "rating/"
@@ -54,7 +57,10 @@ class LibraryRepositoryImpl(context: Context) : LibraryRepository {
         get(Keys.descending) ?: false,
         get(Keys.grid) ?: true,
         get(Keys.recent).orEmpty().split('\n').filter(String::isNotBlank),
-        get(Keys.dismissed) ?: false
+        get(Keys.dismissed) ?: false,
+        homeOrder = HomeSection.restoreOrder(get(Keys.homeOrder).orEmpty().split(',')),
+        hiddenHome = HomeSection.entries.filter { it.name in get(Keys.hiddenHome).orEmpty() }.toSet(),
+        otherGrids = Category.entries.filter { it.name in get(Keys.otherGrids).orEmpty() }.toSet()
     )
 
     override val options = settings.map { it.options() }.distinctUntilChanged()
@@ -64,6 +70,9 @@ class LibraryRepositoryImpl(context: Context) : LibraryRepository {
             it[Keys.sort] = options.sort.name
             it[Keys.descending] = options.descending
             it[Keys.grid] = options.grid
+            it[Keys.homeOrder] = options.homeOrder.joinToString(",") { section -> section.name }
+            it[Keys.hiddenHome] = options.hiddenHome.map { section -> section.name }.toSet()
+            it[Keys.otherGrids] = options.otherGrids.map { category -> category.name }.toSet()
             it[Keys.recent] = options.recent.joinToString("\n")
             it[Keys.dismissed] = options.suggestedDismissed
         }

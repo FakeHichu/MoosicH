@@ -17,6 +17,30 @@ class LibraryBehaviorTest {
         title = "Beta", album = "Amber", artist = "A", duration = 15000, added = 99L, genre = "Rock").track()!!
     private val tracks = listOf(first, second)
 
+    @Test fun homeOrderSurvivesHidingAndCanBeReset() {
+        val original = LibraryOptions(grid = false)
+        val moved = original.moveHome(HomeSection.Recent, -1)
+        assertEquals(HomeSection.Recent, moved.homeOrder.first())
+        assertEquals(moved, moved.moveHome(HomeSection.Recent, -1))
+        val hidden = moved.toggleHome(HomeSection.Recent)
+        assertEquals(setOf(HomeSection.Recent), hidden.hiddenHome)
+        assertEquals(moved, hidden.toggleHome(HomeSection.Recent))
+        assertEquals(original, hidden.resetHome())
+        val restored = HomeSection.restoreOrder(listOf("Recent", "Removed", "Recent"))
+        assertEquals(moved.homeOrder, restored)
+    }
+
+    @Test fun categoryViewsPreserveLegacyAlbumChoiceAndStayIndependent() {
+        val original = LibraryOptions(grid = false)
+        val artists = original.toggleGrid(Category.Artists)
+        assertTrue(artists.gridFor(Category.Artists))
+        assertFalse(artists.gridFor(Category.Albums))
+        assertFalse(artists.gridFor(Category.Genres))
+        assertEquals(artists, artists.toggleGrid(Category.Songs))
+        assertTrue(artists.toggleGrid(Category.Albums).gridFor(Category.Artists))
+        assertEquals(original, artists.toggleGrid(Category.Artists))
+    }
+
     @Test fun metadataAndPackedTrackNumberArePreserved() {
         assertEquals(1983, first.year)
         assertEquals("Jazz", first.genre)

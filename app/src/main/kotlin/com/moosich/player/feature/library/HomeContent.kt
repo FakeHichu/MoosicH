@@ -2,6 +2,11 @@ package com.moosich.player.feature.library
 
 import com.moosich.player.core.Dimensions as Rhythm
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
+import com.moosich.player.repository.HomeSection
+import com.moosich.player.repository.LibraryOptions
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -69,9 +74,49 @@ private fun LeadRecord(player: PlaybackRepository, tracks: List<Track>, openPlay
     }
 }
 
+private val HomeSection.collection get() = when (this) {
+    HomeSection.Recent -> Smart.Recent
+    HomeSection.Added -> Smart.Added
+    HomeSection.Favorites -> Smart.Favorites
+    HomeSection.Frequent -> Smart.Frequent
+    HomeSection.Lead, HomeSection.Playlists -> null
+}
+
+@Composable
+private fun HomeEditor(options: LibraryOptions, vm: LibraryViewModel) {
+    var editing by rememberSaveable { mutableStateOf(false) }
+    TextButton({ editing = !editing }) { Text(if (editing) "Done" else "Edit Home") }
+    if (!editing) return
+    options.homeOrder.forEachIndexed { index, section ->
+        key(section) {
+            val label = when (section) {
+                HomeSection.Lead -> "Featured song"
+                HomeSection.Playlists -> "Your playlists"
+                else -> requireNotNull(section.collection).label
+            }
+            val shown = section !in options.hiddenHome
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).toggleable(shown, role = Role.Checkbox) {
+                    vm.options { it.toggleHome(section) }
+                }.padding(vertical = Rhythm.space), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(shown, null)
+                    Text(label, Modifier.padding(start = Rhythm.space))
+                }
+                IconButton({ vm.options { it.moveHome(section, -1) } }, enabled = index > 0) {
+                    Icon(Icons.Rounded.ArrowUpward, "Move $label up")
+                }
+                IconButton({ vm.options { it.moveHome(section, 1) } }, enabled = index < options.homeOrder.lastIndex) {
+                    Icon(Icons.Rounded.ArrowDownward, "Move $label down")
+                }
+            }
+        }
+    }
+    TextButton({ vm.options { it.resetHome() } }) { Text("Restore default sections") }
+}
+
 internal fun LazyListScope.home(
     state: LibraryUiState, player: PlaybackRepository, openPlayer: () -> Unit,
-    openLibrary: () -> Unit, select: (BrowseQuery) -> Unit
+    openLibrary: () -> Unit, select: (BrowseQuery) -> Unit, vm: LibraryViewModel
 ) {
     item {
         Row(Modifier.fillMaxWidth().padding(horizontal = Rhythm.edge, vertical = Rhythm.space),
@@ -80,26 +125,39 @@ internal fun LazyListScope.home(
             Action(Icons.Rounded.LibraryMusic, "Open library", action = openLibrary)
         }
     }
-    val latest = state.collections[Smart.Added].orEmpty()
-    if (state.tracks.isNotEmpty()) item {
-        LeadRecord(player, latest.ifEmpty { state.tracks }, openPlayer)
-    }
-    for (key in listOf(Smart.Recent, Smart.Added, Smart.Favorites, Smart.Frequent)) {
-        val tracks = state.collections[key].orEmpty()
-        if (tracks.isNotEmpty()) item {
-            Box(Modifier.clickable { select(BrowseQuery(smart = key)) }) {
-                SectionHeading(key.label, tracks.size)
-            }
-            CoverStrip(tracks.take(12)) {
-                player.playQueue(tracks, it)
-                openPlayer()
-            }
+    item {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Rhythm.edge)) {
+            HomeEditor(state.options, vm)
         }
     }
-    if (state.playlists.isNotEmpty()) item { SectionHeading("Your playlists") }
-    items(state.playlists.take(4)) { list ->
-        LibraryRow(list.name, count(list.trackUris.size), list.trackUris.firstNotNullOfOrNull(state.byUri::get),
-            { select(BrowseQuery(playlist = list.id)) })
+    for (section in state.options.homeOrder) {
+        if (section in state.options.hiddenHome) continue
+        when (section) {
+            HomeSection.Lead -> if (state.tracks.isNotEmpty()) item {
+                val latest = state.collections[Smart.Added].orEmpty()
+                LeadRecord(player, latest.ifEmpty { state.tracks }, openPlayer)
+            }
+            HomeSection.Playlists -> {
+                if (state.playlists.isNotEmpty()) item { SectionHeading("Your playlists") }
+                items(state.playlists.take(4)) { list ->
+                    LibraryRow(list.name, count(list.trackUris.size), list.trackUris.firstNotNullOfOrNull(state.byUri::get),
+                        { select(BrowseQuery(playlist = list.id)) })
+                }
+            }
+            else -> {
+                val key = requireNotNull(section.collection)
+                val tracks = state.collections[key].orEmpty()
+                if (tracks.isNotEmpty()) item {
+                    Box(Modifier.clickable { select(BrowseQuery(smart = key)) }) {
+                        SectionHeading(key.label, tracks.size)
+                    }
+                    CoverStrip(tracks.take(12)) {
+                        player.playQueue(tracks, it)
+                        openPlayer()
+                    }
+                }
+            }
+        }
     }
     item {
         TextButton(openLibrary, Modifier.fillMaxWidth().padding(vertical = Rhythm.space)) { Text("Browse library") }

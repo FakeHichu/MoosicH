@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,7 +26,7 @@ import com.moosich.player.model.*
 import com.moosich.player.repository.SkinRepository
 
 @Composable
-fun SkinsScreen(repository: SkinRepository) {
+fun SkinsScreen(repository: SkinRepository, preview: @Composable (SkinConfig, String) -> Unit) {
     val vm = viewModel<SkinsViewModel> { SkinsViewModel(repository) }
     val state by vm.state.collectAsStateWithLifecycle()
     val custom by vm.custom.collectAsStateWithLifecycle()
@@ -43,11 +44,32 @@ fun SkinsScreen(repository: SkinRepository) {
             vm.dismissMessage()
         }
     }
-    BackHandler(state.draft != null) { if (!state.busy) vm.close() }
+    val all = remember(custom, builtIns) { custom + builtIns }
+    val gallery = rememberLazyListState()
     val draft = state.draft
     if (draft != null) {
-        SkinEditorScreen(vm, state, draft) { font.launch(arrayOf("*/*")) }
+        SkinEditorScreen(vm, state, draft, all, preview) { font.launch(arrayOf("*/*")) }
         return
+    }
+    var inspecting by rememberSaveable { mutableStateOf<String?>(null) }
+    all.find { it.id == inspecting }?.let { skin ->
+        StudioPreview(skin, null, preview) { inspecting = null }
+    }
+    fun exportFile(skin: SkinConfig, legacy: Boolean) {
+        vm.prepareExport(skin, legacy)
+        val suffix = if (legacy) "-v1.mooskin" else ".mooskin"
+        export.launch(skin.name.replace(Regex("[^A-Za-z0-9_-]"), "_") + suffix)
+    }
+    var legacyId by rememberSaveable { mutableStateOf<String?>(null) }
+    all.find { it.id == legacyId }?.let { skin ->
+        AlertDialog(onDismissRequest = { legacyId = null },
+            title = { Text("Export for older players?") },
+            text = { Text("The v1 copy uses classic layouts, one system font and default player colours from artwork. " +
+                "It omits colour locks, custom artwork sizing and backdrop, shortcut order, larger controls, " +
+                "mini-player style and visualizer tuning. Your saved skin stays unchanged.",
+                modifier = Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton(onClick = { legacyId = null; exportFile(skin, true) }) { Text("Export v1") } },
+            dismissButton = { TextButton(onClick = { legacyId = null }) { Text("Cancel") } })
     }
     var deleting by remember { mutableStateOf<SkinConfig?>(null) }
     deleting?.let { skin ->
@@ -59,10 +81,10 @@ fun SkinsScreen(repository: SkinRepository) {
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.widthIn(max = D.readingWidth).fillMaxSize(),
-            contentPadding = PaddingValues(D.inset), verticalArrangement = Arrangement.spacedBy(D.inset)) {
+            state = gallery, contentPadding = PaddingValues(D.inset), verticalArrangement = Arrangement.spacedBy(D.inset)) {
             item {
                 Text("Skin Studio", style = MaterialTheme.typography.headlineLarge)
-                Text("Using ${active.name}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Using ${active.name} · Tap a layout to preview", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     TextButton(onClick = { importPicker.launch(arrayOf("*/*")) }, enabled = !state.busy) {
                         Icon(Icons.Rounded.FileOpen, null)
@@ -74,11 +96,16 @@ fun SkinsScreen(repository: SkinRepository) {
                 }
                 if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
-            items(custom + builtIns, key = { it.id }) { skin ->
+            items(all, key = { it.id }) { skin ->
                 var menu by remember { mutableStateOf(false) }
                 Column {
+                    if (skin.id == custom.firstOrNull()?.id || skin.id == builtIns.firstOrNull()?.id) {
+                        Text(if (skin.isBuiltIn) "Built-in skins" else "Saved skins",
+                            style = MaterialTheme.typography.titleLarge)
+                        Spacer(Modifier.height(D.gap))
+                    }
                     SkinPreview(skin, Modifier.fillMaxWidth().clickable(enabled = !state.busy,
-                        onClickLabel = "Apply ${skin.name}") { vm.applySkin(skin) })
+                        onClickLabel = "Preview ${skin.name}") { inspecting = skin.id })
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(skin.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -97,8 +124,11 @@ fun SkinsScreen(repository: SkinRepository) {
                                 })
                                 DropdownMenuItem(text = { Text("Export .mooskin") }, onClick = {
                                     menu = false
-                                    vm.exporting = skin
-                                    export.launch(skin.name.replace(Regex("[^A-Za-z0-9_-]"), "_") + ".mooskin")
+                                    exportFile(skin, false)
+                                })
+                                DropdownMenuItem(text = { Text("Export v1 copy…") }, onClick = {
+                                    menu = false
+                                    legacyId = skin.id
                                 })
                                 if (!skin.isBuiltIn) DropdownMenuItem(text = { Text("Delete") }, onClick = {
                                     menu = false
@@ -135,6 +165,9 @@ internal fun SkinPreview(skin: SkinConfig, modifier: Modifier) {
                         PlayerLayout.ASYMMETRIC -> Icons.Rounded.LibraryMusic
                         PlayerLayout.IMMERSIVE -> Icons.Rounded.Waves
                         PlayerLayout.HARDWARE -> Icons.Rounded.Radio
+                        PlayerLayout.SPINDLE -> Icons.Rounded.Adjust
+                        PlayerLayout.VERSE -> Icons.Rounded.Lyrics
+                        PlayerLayout.SETLIST -> Icons.Rounded.FormatListNumbered
                     }, null, Modifier.fillMaxSize(.72f), tint = c.primary)
                 }
             }

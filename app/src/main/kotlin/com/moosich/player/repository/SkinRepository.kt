@@ -6,6 +6,10 @@ import kotlinx.coroutines.flow.Flow
 interface SkinRepository {
     val reduceMotion: Flow<Boolean>
     suspend fun setReduceMotion(reduce: Boolean)
+    val skinSelection: Flow<SkinSelection>
+    suspend fun setSkinTarget(rule: SkinRule, skinId: String?)
+    suspend fun pauseSkinRules(paused: Boolean)
+    suspend fun exportLegacySkin(skin: SkinConfig, uri: String)
     fun observeActiveSkin(): Flow<SkinConfig>
     suspend fun setActiveSkin(skinId: String)
     fun observeCustomSkins(): Flow<List<SkinConfig>>

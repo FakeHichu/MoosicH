@@ -13,6 +13,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moosich.player.core.Dimensions as D
 import com.moosich.player.core.theme.LocalSkin
+import com.moosich.player.core.theme.skinFont
 import com.moosich.player.lyrics.LrcDocument
 import com.moosich.player.repository.*
 import kotlinx.coroutines.*
@@ -61,7 +62,7 @@ fun LyricsScreen(player: PlaybackRepository, repository: LyricsRepository) {
             }
         }
         Column(Modifier.padding(horizontal = D.margin).fillMaxSize()) {
-            Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge)
+            Text(track.title, fontFamily = skinFont(LocalSkin.current.titleType), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (doc.lines.isEmpty()) {
@@ -77,7 +78,7 @@ fun LyricsScreen(player: PlaybackRepository, repository: LyricsRepository) {
                                 player.seekTo(line.timeMs)
                                 following = true
                             } else Modifier
-                        ).padding(vertical = D.gap), style = MaterialTheme.typography.headlineSmall,
+                        ).padding(vertical = D.gap), fontFamily = skinFont(LocalSkin.current.lyricType), style = MaterialTheme.typography.headlineSmall,
                             color = when {
                                 !doc.timed -> MaterialTheme.colorScheme.onBackground
                                 i == index -> MaterialTheme.colorScheme.primary

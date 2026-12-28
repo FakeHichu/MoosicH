@@ -18,7 +18,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val skins: SkinRepository = graph.skins
     val lyrics = graph.lyrics
     val backup = com.moosich.player.data.backup.BackupManager(graph.contentResolver, graph.collection, library, skins)
-    val skin = skins.observeActiveSkin().stateIn(viewModelScope, SharingStarted.Eagerly, skins.getBuiltInPresets().first())
+    val skin = skins.observeActiveSkin().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), skins.getBuiltInPresets().first())
     val favorites = collection.observeFavorites().map { tracks -> tracks.mapTo(hashSetOf()) { it.mediaUri }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
     private val messages = MutableSharedFlow<String>(extraBufferCapacity = 4)

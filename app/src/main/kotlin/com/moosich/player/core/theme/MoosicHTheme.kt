@@ -29,7 +29,7 @@ val SkinConfig.controlShape: Shape
 
 fun Color.ink(): Color = if (luminance() > .179f) Color.Black else Color.White
 
-private fun scheme(s: SkinConfig): ColorScheme {
+internal fun scheme(s: SkinConfig): ColorScheme {
     val bg = Color(s.backgroundColor)
     val surface = Color(s.surfaceColor)
     val primary = Color(s.primaryColor)
@@ -73,12 +73,7 @@ fun MoosicHTheme(skin: SkinConfig, content: @Composable () -> Unit) {
         }
     }
     val fonts = remember(skin.type, custom) {
-        typography(custom ?: when (skin.type) {
-            SkinType.MONO -> FontFamily.Monospace
-            SkinType.SERIF -> FontFamily.Serif
-            SkinType.SANS -> FontFamily.SansSerif
-            SkinType.CONDENSED -> FontFamily(Typeface.create("sans-serif-condensed", Typeface.NORMAL))
-        })
+        typography(custom ?: if (skin.localFont != null) FontFamily.Default else requireNotNull(skinFont(skin.type)))
     }
     val shapes = remember(skin.cornerRadiusDp) {
         val corner = RoundedCornerShape(skin.cornerRadiusDp.dp)
@@ -87,4 +82,14 @@ fun MoosicHTheme(skin: SkinConfig, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalSkin provides skin) {
         MaterialTheme(remember(skin) { scheme(skin) }, shapes, fonts, content)
     }
+}
+
+private val condensed by lazy { FontFamily(Typeface.create("sans-serif-condensed", Typeface.NORMAL)) }
+
+fun skinFont(type: SkinType?): FontFamily? = when (type) {
+    null -> null
+    SkinType.MONO -> FontFamily.Monospace
+    SkinType.SERIF -> FontFamily.Serif
+    SkinType.SANS -> FontFamily.SansSerif
+    SkinType.CONDENSED -> condensed
 }

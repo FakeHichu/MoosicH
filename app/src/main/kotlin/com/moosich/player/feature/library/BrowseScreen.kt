@@ -178,7 +178,7 @@ fun BrowseScreen(
                     Text("MoosicH", Modifier.padding(Rhythm.edge), style = MaterialTheme.typography.headlineLarge)
                     PermissionPrompt(requestPermission, addFolder)
                 }
-                section == "Home" -> home(state, player, openPlayer, openLibrary, ::select)
+                section == "Home" -> home(state, player, openPlayer, openLibrary, ::select, vm)
                 section == "Playlists" -> {
                     item {
                         SectionHeading("Playlists")
@@ -224,7 +224,7 @@ fun BrowseScreen(
                             { select(filter.copy(playlist = list.id)) })
                     }
                     if (filter.category != Category.Songs) {
-                        groupRows(results, filter.category, columns, state.options.grid) { track ->
+                        groupRows(results, filter.category, columns, state.options.gridFor(filter.category)) { track ->
                             select(filter.copy(group = track.groupKey(filter.category)))
                         }
                     }

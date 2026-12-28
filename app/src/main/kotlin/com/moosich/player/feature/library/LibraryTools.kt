@@ -115,13 +115,13 @@ internal fun SortTools(
             }
         } else {
             Text(filter.category.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-            when (filter.category) {
-                Category.Albums -> Action(if (options.grid) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.GridView,
-                    if (options.grid) "List view" else "Grid view") {
-                    vm.options { it.copy(grid = !it.grid) }
-                }
-                Category.Folders -> Action(Icons.Rounded.CreateNewFolder, "Add folder", action = addFolder)
-                else -> Unit
+            if (filter.category == Category.Folders) {
+                Action(Icons.Rounded.CreateNewFolder, "Add folder", action = addFolder)
+            }
+            val grid = options.gridFor(filter.category)
+            Action(if (grid) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.GridView,
+                if (grid) "List view" else "Grid view") {
+                vm.options { it.toggleGrid(filter.category) }
             }
         }
     }
@@ -130,7 +130,7 @@ internal fun SortTools(
 internal fun LazyListScope.groupRows(
     results: Results, category: Category, columns: Int, grid: Boolean, open: (Track) -> Unit
 ) {
-    if (grid && category == Category.Albums) {
+    if (grid) {
         items((results.groups.size + columns - 1) / columns) { row ->
             Row(Modifier.fillMaxWidth().padding(horizontal = Rhythm.space, vertical = Rhythm.gap),
                 horizontalArrangement = Arrangement.spacedBy(Rhythm.space)) {
@@ -141,9 +141,11 @@ internal fun LazyListScope.groupRows(
                         val track = group.first()
                         Column(Modifier.weight(1f).clickable { open(track) }) {
                             Artwork(track, Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.small))
-                            Label(track.group(category), track.albumArtist ?: track.artist ?: "Unknown artist",
+                            val subtitle = if (category == Category.Albums)
+                                track.albumArtist ?: track.artist ?: "Unknown artist" else count(group.size)
+                            Label(track.group(category), subtitle,
                                 Modifier.padding(top = Rhythm.gap))
-                            Text(count(group.size), style = MaterialTheme.typography.labelMedium)
+                            if (category == Category.Albums) Text(count(group.size), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }

@@ -35,6 +35,7 @@ fun SettingsScreen(vm: AppViewModel, open: (String) -> Unit, allowed: Boolean, a
         Text("Settings", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(vertical = D.margin))
         Action("Audio and playback", "Equalizer, speed, shuffle, sleep timer") { open("Audio") }
         Action("Skin Studio", LocalSkin.current.name) { open("Skins") }
+        SkinSwitchingControls(vm)
         Action("Restore AMOLED", "Use Obsidian and keep saved skins") {
             vm.perform { vm.skins.setActiveSkin(vm.skins.getBuiltInPresets().first().id) }
         }
@@ -108,7 +109,7 @@ private fun Heading(title: String) {
 }
 
 @Composable
-private fun Action(label: String, hint: String, action: () -> Unit) {
+internal fun Action(label: String, hint: String, action: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = action).padding(vertical = D.inset),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {

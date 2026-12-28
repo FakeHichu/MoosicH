@@ -1,10 +1,13 @@
 .gradle/
 **/build/
 .idea/
+*.iml
 local.properties
 .DS_Store
-*.xcodeproj/
-*.xcworkspace/
-DerivedData/
 *.jks
 *.keystore
+*.apk
+*.aab
+.agents/
+.opencode/
+skills-lock.json

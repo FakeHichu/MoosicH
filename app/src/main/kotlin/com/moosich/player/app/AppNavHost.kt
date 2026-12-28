@@ -22,7 +22,9 @@ import androidx.compose.runtime.saveable.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.*
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.*
@@ -45,7 +47,19 @@ import kotlinx.coroutines.flow.*
 @Composable
 fun AppNavHost(vm: AppViewModel) {
     val chosen by vm.skin.collectAsStateWithLifecycle()
-    val reduced by vm.skins.reduceMotion.collectAsStateWithLifecycle(false)
+    val userReduced by vm.skins.reduceMotion.collectAsStateWithLifecycle(false)
+    val resolver = LocalContext.current.contentResolver
+    val disabled by produceState(false, resolver) {
+        val key = AndroidSettings.Global.ANIMATOR_DURATION_SCALE
+        fun refresh() { value = AndroidSettings.Global.getFloat(resolver, key, 1f) == 0f }
+        val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) = refresh()
+        }
+        resolver.registerContentObserver(AndroidSettings.Global.getUriFor(key), false, observer)
+        refresh()
+        awaitDispose { resolver.unregisterContentObserver(observer) }
+    }
+    val reduced = userReduced || disabled
     val skin = if (reduced) chosen.copy(motion = false) else chosen
     MoosicHTheme(skin) {
         val activity = LocalContext.current as MainActivity
@@ -158,10 +172,13 @@ fun AppNavHost(vm: AppViewModel) {
                         when (page) {
                             Home, Library, Playlists -> BrowseScreen(page.name, vm.library, vm.collection, vm.player,
                                 openPlayer, { tab(Library) }, ask, allowed, addFolder)
-                            Skins -> SkinsScreen(vm.skins)
+                            Skins -> SkinsScreen(vm.skins) { draft, target ->
+                                PreviewSurface(vm, if (reduced) draft.copy(motion = false) else draft,
+                                    target, current != null, current?.mediaUri in favorites)
+                            }
                             Settings -> SettingsScreen(vm, ::open, allowed, ask, addFolder)
                             Player -> PlayerScreen(vm.player, current?.mediaUri in favorites,
-                                { current?.let(vm::toggleFavorite) }, ::open, { more = true }, transition.expandedBounds)
+                                { current?.let(vm::toggleFavorite) }, ::open, { more = true }, transition.expandedBounds, vm.lyrics)
                             Audio -> AudioScreen(vm.player)
                             AppDestination.Queue -> QueueScreen(vm.player, { tab(Library) }, { add = it })
                             Lyrics -> LyricsScreen(vm.player, vm.lyrics)
@@ -211,4 +228,32 @@ private fun TrackActions(vm: AppViewModel, track: Track, dismiss: () -> Unit, ad
                 TextButton(onClick = { vm.player.addToQueue(track); dismiss() }) { Text("Add to end of queue") }
             }
         }, confirmButton = { TextButton(onClick = dismiss) { Text("Done") } })
+}
+
+@Composable
+private fun PreviewSurface(vm: AppViewModel, draft: SkinConfig, target: String, hasTrack: Boolean, favorite: Boolean) {
+    MoosicHTheme(draft) {
+        val hint = if (hasTrack) "$target preview of ${draft.name}" else "Queue a song to preview $target"
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .clearAndSetSemantics { contentDescription = hint }
+            .onPreviewKeyEvent { it.nativeKeyEvent.keyCode in listOf(
+                android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_DPAD_CENTER,
+                android.view.KeyEvent.KEYCODE_SPACE) }, contentAlignment = Alignment.Center) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+                when {
+                    !hasTrack -> Column(Modifier.padding(D.margin)) {
+                        Text(draft.name, style = MaterialTheme.typography.headlineLarge)
+                        Text(hint)
+                    }
+                    target == "Mini" -> MiniPlayer(vm.player, {})
+                    target == "Queue" -> QueueScreen(vm.player, {}, {})
+                    else -> PlayerScreen(vm.player, favorite, {}, {}, {}, lyrics = vm.lyrics)
+                }
+            }
+            // Hit-test this sibling first so the real controls cannot edit the session.
+            Box(Modifier.matchParentSize().pointerInput(Unit) {
+                awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } }
+            })
+        }
+    }
 }
