@@ -20,6 +20,9 @@ import com.moosich.player.core.Artwork
 import com.moosich.player.core.Dimensions as D
 import com.moosich.player.core.Spectrum
 import com.moosich.player.core.theme.*
+import com.moosich.player.core.theme.material.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.moosich.player.model.*
 import com.moosich.player.repository.LyricsRepository
 import com.moosich.player.repository.PlaybackRepository
@@ -54,7 +57,7 @@ fun PlayerScreen(
             }
             if (track == null) {
                 Text("The queue is empty", Modifier.padding(D.margin))
-                TextButton(onClick = { open("Queue") }) { Text("Open queue") }
+                ResonanceButton("Open queue", { open("Queue") }, leadingIcon = Icons.AutoMirrored.Rounded.QueueMusic)
                 return@Column
             }
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -271,7 +274,15 @@ private fun Tools(player: PlaybackRepository, state: PlaybackState, open: (Strin
                 Shortcut.LYRICS -> Key("Lyrics", Icons.Rounded.Lyrics) { use(tool) }
                 Shortcut.AUDIO -> Key("Equalizer and timer", Icons.Rounded.Tune) { use(tool) }
                 Shortcut.VISUALIZER -> Key("Visualizer", Icons.Rounded.GraphicEq) { use(tool) }
-                Shortcut.QUEUE -> Key("Queue", Icons.AutoMirrored.Rounded.QueueMusic) { use(tool) }
+                Shortcut.QUEUE -> ResonanceIconButton(
+                    Icons.AutoMirrored.Rounded.QueueMusic, "Queue", { use(tool) },
+                    modifier = Modifier.semantics {
+                        if (state.currentQueueIndex in state.queue.indices) {
+                            stateDescription = "Track ${state.currentQueueIndex + 1} of ${state.queue.size}"
+                        }
+                    },
+                    style = ControlStyle(IconEmphasis.TONAL)
+                )
                 Shortcut.STOP_AFTER -> Key(stopLabel, Icons.Rounded.StopCircle, state.stopAfterCurrent) { use(tool) }
                 Shortcut.SPEED -> TextButton(onClick = { use(tool) }) { Text("${state.playbackSpeed}×") }
             }

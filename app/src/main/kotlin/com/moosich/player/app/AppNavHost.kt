@@ -12,7 +12,6 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
@@ -26,14 +25,17 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.clip
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moosich.player.MainActivity
 import com.moosich.player.app.AppDestination.*
+import com.moosich.player.core.Artwork
 import com.moosich.player.core.Dimensions as D
 import com.moosich.player.core.Spectrum
 import com.moosich.player.core.theme.*
+import com.moosich.player.core.theme.material.*
 import com.moosich.player.feature.audio.AudioScreen
 import com.moosich.player.feature.library.*
 import com.moosich.player.feature.lyrics.LyricsScreen
@@ -46,7 +48,8 @@ import kotlinx.coroutines.flow.*
 
 @Composable
 fun AppNavHost(vm: AppViewModel) {
-    val chosen by vm.skin.collectAsStateWithLifecycle()
+    val selection by vm.skinSelection.collectAsStateWithLifecycle()
+    val chosen = resonanceSkin(selection, isSystemInDarkTheme())
     val userReduced by vm.skins.reduceMotion.collectAsStateWithLifecycle(false)
     val resolver = LocalContext.current.contentResolver
     val disabled by produceState(false, resolver) {
@@ -63,13 +66,6 @@ fun AppNavHost(vm: AppViewModel) {
     val skin = if (reduced) chosen.copy(motion = false) else chosen
     MoosicHTheme(skin) {
         val activity = LocalContext.current as MainActivity
-        val barIconsDark = MaterialTheme.colorScheme.background.luminance() > .4f
-        SideEffect {
-            WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
-                isAppearanceLightStatusBars = barIconsDark
-                isAppearanceLightNavigationBars = barIconsDark
-            }
-        }
         val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
             else Manifest.permission.READ_EXTERNAL_STORAGE
         fun granted() = activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
@@ -115,6 +111,7 @@ fun AppNavHost(vm: AppViewModel) {
             }
         }
         fun tab(destination: AppDestination) {
+            if (stack.last() == destination.name) return
             stack = if (destination == Home) listOf(Home.name) else listOf(Home.name, destination.name)
         }
         val openPlayer = { open(Player.name) }
@@ -130,31 +127,40 @@ fun AppNavHost(vm: AppViewModel) {
         if (more && current != null) TrackActions(vm, current, { more = false }) { add = listOf(current) }
         add?.let { AddToPlaylistDialog(it, vm.collection) { add = null } }
         val transition = remember { com.moosich.player.core.CoverTransition() }
+        val firstTrack by remember(vm) {
+            vm.library.observeTracks.map { it.firstOrNull() }.distinctUntilChanged()
+        }.collectAsStateWithLifecycle(vm.library.observeTracks.value.firstOrNull())
+        val render = rememberRenderEnvironment()
+        val palette = rememberResonancePalette(current ?: firstTrack, skin)
+        val tier = render.decide(RenderQuality.AUTO)
+        val field = palette.shellField(skin, tier)
+        val backing = field.uniform
+        val dockStyle = DockStyle(decision = render.copy(background = backing.reliability).decide(RenderQuality.AUTO),
+            backing = backing.base, ambient = backing.materialTint, accent = palette.accentCandidate)
+        val barIconsDark = backing.base.luminance() > .4f
+        SideEffect {
+            WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
+                isAppearanceLightStatusBars = barIconsDark
+                isAppearanceLightNavigationBars = barIconsDark
+            }
+        }
         Scaffold(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.safeDrawing),
+            modifier = Modifier.resonanceBackground(backing).windowInsetsPadding(WindowInsets.safeDrawing),
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            contentColor = adjust(MaterialTheme.colorScheme.onBackground, backing.base.ink()) {
+                contrast(it, backing.base) >= 4.5f
+            },
             contentWindowInsets = WindowInsets(0),
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
-                if (active.icon != null) Column {
-                    MiniPlayer(vm.player, {
-                        if (skin.motion) transition.start(current)
+                if (active.icon != null) {
+                    ProductionDock(active, ::tab, vm.player, dockStyle, onExpand = { track ->
+                        if (skin.motion) transition.start(track)
                         openPlayer()
-                    }, transition.miniBounds)
-                    Row(Modifier.fillMaxWidth()) {
-                        AppDestination.entries.filter { it.icon != null }.forEach { destination ->
-                            val selected = active == destination
-                            val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                            Column(
-                                Modifier.weight(1f).selectable(selected, role = Role.Tab) { tab(destination) }
-                                    .heightIn(min = D.target).padding(vertical = D.gap),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Icon(destination.icon!!, null, tint = tint)
-                                Text(destination.name, style = MaterialTheme.typography.labelSmall, color = tint,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
+                    }, artwork = { track ->
+                        Artwork(track,
+                            Modifier.fillMaxSize().then(transition.miniBounds).clip(skin.artShape))
+                    })
                 }
             }
         ) { padding ->
@@ -170,7 +176,9 @@ fun AppNavHost(vm: AppViewModel) {
                             Text(page.name, style = MaterialTheme.typography.titleLarge)
                         }
                         when (page) {
-                            Home, Library, Playlists -> BrowseScreen(page.name, vm.library, vm.collection, vm.player,
+                            Home -> ResonanceHomeScreen(vm.library, vm.collection, vm.player,
+                                openPlayer, { tab(Library) }, { tab(Settings) }, ask, allowed, addFolder, field, dockStyle)
+                            Library, Playlists -> BrowseScreen(page.name, vm.library, vm.collection, vm.player,
                                 openPlayer, { tab(Library) }, ask, allowed, addFolder)
                             Skins -> SkinsScreen(vm.skins) { draft, target ->
                                 PreviewSurface(vm, if (reduced) draft.copy(motion = false) else draft,

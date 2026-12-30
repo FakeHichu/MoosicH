@@ -27,7 +27,7 @@ interface LibraryRepository {
     val observeTracks: StateFlow<List<Track>>
 
     /** Scan the device's audio collection. Must be called from a suspend context. */
-    suspend fun scan()
+    suspend fun scan(refreshArtwork: Boolean = false)
 
     /** Observe albums grouped by album artist. */
     val observeAlbums: Flow<List<Track>>

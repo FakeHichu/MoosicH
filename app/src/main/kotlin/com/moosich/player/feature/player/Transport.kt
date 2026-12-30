@@ -12,8 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -26,6 +24,7 @@ import com.moosich.player.core.Dimensions.margin
 import com.moosich.player.core.Dimensions.gap
 import com.moosich.player.core.Dimensions.inset
 import com.moosich.player.core.theme.*
+import com.moosich.player.core.theme.material.*
 import com.moosich.player.model.*
 import com.moosich.player.repository.PlaybackRepository
 import java.util.Locale
@@ -40,12 +39,11 @@ internal fun Key(
     description: String,
     icon: ImageVector,
     active: Boolean = false,
-    large: Boolean = false,
     action: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    IconButton(onClick = action, modifier = Modifier.size(if (large) target + inset else target)) {
-        Icon(icon, description, Modifier.size(if (large) margin + gap else margin), tint = if (active) c.tertiary else c.onSurface)
+    IconButton(onClick = action, modifier = Modifier.size(target)) {
+        Icon(icon, description, Modifier.size(margin), tint = if (active) c.tertiary else c.onSurface)
     }
 }
 
@@ -85,6 +83,7 @@ internal fun Transport(player: PlaybackRepository, state: PlaybackState) {
     val c = MaterialTheme.colorScheme
     val skin = LocalSkin.current
     val keys = skin.buttons == ButtonStyle.KEY
+    val skipSize = if (skin.largeControls) IconButtonSize.LARGE else IconButtonSize.REGULAR
     val shuffle: @Composable () -> Unit = {
         Key(if (state.shuffleEnabled) "Disable shuffle" else "Enable shuffle",
             Icons.Rounded.Shuffle, state.shuffleEnabled) { player.setShuffleEnabled(!state.shuffleEnabled) }
@@ -108,9 +107,11 @@ internal fun Transport(player: PlaybackRepository, state: PlaybackState) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).widthIn(min = this@BoxWithConstraints.maxWidth),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
                 if (!narrow) shuffle()
-                Key("Previous", Icons.Rounded.SkipPrevious, large = skin.largeControls, action = player::skipToPrevious)
-                PlayButton(player, state.isPlaying)
-                Key("Next", Icons.Rounded.SkipNext, large = skin.largeControls, action = player::skipToNext)
+                ResonanceIconButton(Icons.Rounded.SkipPrevious, "Previous", player::skipToPrevious,
+                    size = skipSize, shape = skin.controlShape)
+                PlayButton(player, state.isPlaying || state.buffering)
+                ResonanceIconButton(Icons.Rounded.SkipNext, "Next", player::skipToNext,
+                    size = skipSize, enabled = state.hasNext, shape = skin.controlShape)
                 if (!narrow) repeatMode()
             }
             if (narrow) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -124,58 +125,40 @@ internal fun Transport(player: PlaybackRepository, state: PlaybackState) {
 @Composable
 internal fun Timeline(player: PlaybackRepository, state: PlaybackState) {
     val c = MaterialTheme.colorScheme
-    val style = LocalSkin.current.progress
+    val style = when (LocalSkin.current.progress) {
+        ProgressStyle.LINE -> SliderStyle.CLASSIC
+        ProgressStyle.SEGMENTS -> SliderStyle.SEGMENTED
+        ProgressStyle.NEEDLE -> SliderStyle.PRECISION
+    }
     val length = state.durationMs.coerceAtLeast(0L)
-    var scrub by remember(state.currentTrack?.mediaUri, state.currentQueueIndex) { mutableStateOf<Float?>(null) }
-    val fraction = scrub ?: if (length == 0L) 0f else (state.positionMs.toFloat() / length).coerceIn(0f, 1f)
-    val position = scrub?.let { (it * length).toLong() } ?: state.positionMs
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxWidth().height(inset).padding(horizontal = inset)) {
-            val y = center.y
-            val track = c.onSurface.copy(alpha = .22f)
-            when (style) {
-                ProgressStyle.LINE -> {
-                    drawLine(track, Offset(0f, y), Offset(size.width, y), fine.toPx())
-                    drawLine(c.tertiary, Offset(0f, y), Offset(size.width * fraction, y), small.toPx())
-                    drawCircle(c.tertiary, y, Offset(size.width * fraction, y))
-                }
-                ProgressStyle.SEGMENTS -> {
-                    val step = size.width / 48
-                    repeat(48) { i ->
-                        drawRect(if (i < fraction * 48) c.tertiary else track,
-                            Offset(i * step, 0f), Size(step * .64f, size.height))
-                    }
-                }
-                ProgressStyle.NEEDLE -> {
-                    repeat(61) { i ->
-                        val x = size.width * i / 60
-                        drawLine(c.onSurfaceVariant, Offset(x, size.height), Offset(x, if (i % 5 == 0) 0f else y))
-                    }
-                    val x = size.width * fraction
-                    drawLine(c.tertiary, Offset(x, 0f), Offset(x, size.height), small.toPx())
-                }
-            }
-        }
-        Slider(
+    val uri = state.currentTrack?.mediaUri
+    val index = state.currentQueueIndex
+    key(uri, index) {
+        var scrub by remember { mutableStateOf<Float?>(null) }
+        val fraction = scrub ?: if (length == 0L) 0f else (state.positionMs.toFloat() / length).coerceIn(0f, 1f)
+        val position = scrub?.let { (it.toDouble() * length).toLong() } ?: state.positionMs
+        ResonanceSlider(
             value = fraction,
             onValueChange = { scrub = it },
             onValueChangeFinished = {
-                scrub?.let { player.seekTo((it * length).toLong()) }
+                val live = player.state.value
+                val preview = scrub
                 scrub = null
+                if (preview != null && live.currentTrack?.mediaUri == uri &&
+                    live.currentQueueIndex == index && live.durationMs > 0L) {
+                    player.seekTo((preview.toDouble() * live.durationMs).toLong())
+                }
             },
-            enabled = length > 0,
-            colors = SliderDefaults.colors(
-                thumbColor = Color.Transparent, activeTrackColor = Color.Transparent,
-                inactiveTrackColor = Color.Transparent
-            ),
-            modifier = Modifier.fillMaxWidth().semantics {
-                contentDescription = "Seek"
-                stateDescription = "${clock(position)} of ${clock(length)}"
-            }
+            onValueChangeCancelled = { scrub = null },
+            enabled = length > 0L && uri != null,
+            style = style,
+            valueDescription = if (length > 0L) "${clock(position)} of ${clock(length)}" else "Duration unknown",
+            modifier = Modifier.semantics { contentDescription = "Seek" }
         )
-    }
-    Row(Modifier.fillMaxWidth().padding(horizontal = inset), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(clock(position), fontFamily = skinFont(LocalSkin.current.timeType), color = c.tertiary)
-        Text(if (length > 0) "−${clock(length - position)}" else "–:––", fontFamily = skinFont(LocalSkin.current.timeType), color = c.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().padding(horizontal = inset), horizontalArrangement = Arrangement.SpaceBetween) {
+            val font = skinFont(LocalSkin.current.timeType)
+            Text(clock(position), fontFamily = font, color = c.tertiary)
+            Text(if (length > 0) "−${clock(length - position)}" else "–:––", fontFamily = font, color = c.onSurfaceVariant)
+        }
     }
 }

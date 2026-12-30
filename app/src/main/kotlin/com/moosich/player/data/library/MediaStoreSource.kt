@@ -36,19 +36,19 @@ internal class MediaStoreSource(private val context: Context) {
         awaitClose { resolver.unregisterContentObserver(observer) }
     }.debounce(500L).flowOn(Dispatchers.IO)
 
-    suspend fun scan(): List<Track> {
+    suspend fun scan(revisions: MutableMap<String, ArtworkRevision>): List<Track> {
         val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
             else Manifest.permission.READ_EXTERNAL_STORAGE
         if (context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) return emptyList()
         return try {
-            read(true)
+            read(true, revisions)
         } catch (_: IllegalArgumentException) {
             // Vendor MediaProviders sometimes lack optional columns even on newer Android.
-            read(false)
+            read(false, revisions)
         }
     }
 
-    private suspend fun read(extended: Boolean): List<Track> {
+    private suspend fun read(extended: Boolean, revisions: MutableMap<String, ArtworkRevision>): List<Track> {
         val genres = if (Build.VERSION.SDK_INT < 30) legacyGenres() else emptyMap()
         val path = if (Build.VERSION.SDK_INT >= 29) Media.RELATIVE_PATH else Media.DATA
         val fields = buildList {
@@ -56,6 +56,8 @@ internal class MediaStoreSource(private val context: Context) {
                 Media.DURATION, Media.DATE_ADDED, Media.ALBUM_ID, Media.YEAR, Media.TRACK, path))
             if (extended) {
                 add(Media.COMPOSER)
+                add(Media.DATE_MODIFIED)
+                if (Build.VERSION.SDK_INT >= 30) add(Media.GENERATION_MODIFIED)
                 if (Build.VERSION.SDK_INT >= 30) addAll(listOf(Media.ALBUM_ARTIST, Media.GENRE, Media.DISC_NUMBER))
             }
         }
@@ -78,7 +80,13 @@ internal class MediaStoreSource(private val context: Context) {
                         field(Media.YEAR)?.toIntOrNull(), field(Media.TRACK)?.toIntOrNull(),
                         if (Build.VERSION.SDK_INT >= 30) field(Media.DISC_NUMBER)?.substringBefore('/')?.toIntOrNull() else null,
                         field(Media.COMPOSER)
-                    ).track()?.let(result::add)
+                    ).track()?.let { track ->
+                        revisions[track.mediaUri] = ArtworkRevision(
+                            track.artworkUri, field(Media.DATE_MODIFIED)?.toLongOrNull(),
+                            if (Build.VERSION.SDK_INT >= 30) field(Media.GENERATION_MODIFIED)?.toLongOrNull() else null
+                        )
+                        result.add(track)
+                    }
                 }
                 result
             } ?: error("Media storage unavailable")

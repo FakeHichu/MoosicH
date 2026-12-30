@@ -120,7 +120,9 @@ class PlaybackRepositoryImpl(context: Context) : PlaybackController {
             positionMs = c.currentPosition.coerceAtLeast(0),
             durationMs = c.duration.takeIf { it > 0 } ?: track?.durationMs ?: 0,
             shuffleEnabled = c.shuffleModeEnabled, repeatMode = c.repeatMode.repeatMode(),
-            playbackSpeed = c.playbackParameters.speed, isPlaying = c.isPlaying
+            playbackSpeed = c.playbackParameters.speed, isPlaying = c.isPlaying,
+            hasNext = c.hasNextMediaItem() && c.isCommandAvailable(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM),
+            buffering = c.playbackState == Player.STATE_BUFFERING && c.playWhenReady
         )
         if (!c.isPlaying) {
             progress?.cancel()

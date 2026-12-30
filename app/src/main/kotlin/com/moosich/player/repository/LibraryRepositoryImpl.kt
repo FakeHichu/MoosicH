@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
+import com.moosich.player.data.library.ArtworkRevision
 import com.moosich.player.data.library.MediaStoreSource
 import com.moosich.player.data.library.SafFolderSource
 import com.moosich.player.model.Track
@@ -19,7 +20,10 @@ import java.io.IOException
 
 private val Context.librarySettings by preferencesDataStore("library_v1")
 
-class LibraryRepositoryImpl(context: Context) : LibraryRepository {
+class LibraryRepositoryImpl(
+    context: Context,
+    private val invalidateArtwork: (Set<String>?) -> Unit = {}
+) : LibraryRepository {
     private val app = context.applicationContext
     private val media = MediaStoreSource(app)
     private val saf = SafFolderSource(app)
@@ -95,14 +99,17 @@ class LibraryRepositoryImpl(context: Context) : LibraryRepository {
         store.edit { if (rating <= 0) it.remove(key) else it[key] = LibraryOptions.rating(rating) }
     }
 
-    override suspend fun scan() = withContext(Dispatchers.IO) {
+    private var previous = emptyMap<String, ArtworkRevision>()
+
+    override suspend fun scan(refreshArtwork: Boolean) = withContext(Dispatchers.IO) {
         lock.withLock {
             busy.value = true
             problem.value = null
             try {
                 val all = mutableListOf<Track>()
+                val revisions = mutableMapOf<String, ArtworkRevision>()
                 try {
-                    all.addAll(media.scan())
+                    all.addAll(media.scan(revisions))
                 } catch (_: Exception) {
                     currentCoroutineContext().ensureActive()
                     problem.value = "Device audio is unavailable. Check access and refresh."
@@ -110,14 +117,20 @@ class LibraryRepositoryImpl(context: Context) : LibraryRepository {
                 val indexed = all.mapTo(hashSetOf(), Track::mediaUri)
                 for (folder in observeFolders.first()) {
                     try {
-                        saf.scan(Uri.parse(folder), indexed, all)
+                        saf.scan(Uri.parse(folder), indexed, all, revisions)
                     } catch (_: Exception) {
                         currentCoroutineContext().ensureActive()
                         problem.value = "A selected folder is unavailable. Reconnect it in Settings."
                     }
                 }
                 val excluded = observeExcludedFolders.first()
-                tracks.value = all.distinctBy(Track::mediaUri).filterNot { it.excluded(excluded) }
+                val visible = all.distinctBy(Track::mediaUri).filterNot { it.excluded(excluded) }
+                revisions.keys.retainAll(visible.mapTo(hashSetOf(), Track::mediaUri))
+                val changed = if (refreshArtwork) null else ArtworkRevision.changed(previous, revisions)
+                currentCoroutineContext().ensureActive()
+                invalidateArtwork(changed)
+                previous = revisions
+                tracks.value = visible
             } finally {
                 busy.value = false
             }

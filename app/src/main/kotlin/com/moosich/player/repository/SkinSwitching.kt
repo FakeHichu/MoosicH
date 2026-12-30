@@ -20,7 +20,8 @@ data class SkinSelection(
     val skin: SkinConfig,
     val targets: Map<SkinRule, String>,
     val paused: Boolean,
-    val applied: SkinRule?
+    val applied: SkinRule?,
+    val usesDefault: Boolean = false
 )
 
 internal fun selectSkinRule(

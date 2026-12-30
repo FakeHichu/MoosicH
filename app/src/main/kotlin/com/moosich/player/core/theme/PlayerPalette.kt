@@ -10,14 +10,14 @@ import com.moosich.player.model.*
 
 internal data class PlayerColors(val scheme: ColorScheme, val top: Color)
 
-private fun contrast(a: Color, b: Color): Float {
+internal fun contrast(a: Color, b: Color): Float {
     val x = a.luminance() + .05f
     val y = b.luminance() + .05f
     return maxOf(x, y) / minOf(x, y)
 }
 
 // Keep the closest usable shade along the line to a known readable endpoint.
-private inline fun adjust(color: Color, endpoint: Color, usable: (Color) -> Boolean): Color {
+internal inline fun adjust(color: Color, endpoint: Color, usable: (Color) -> Boolean): Color {
     if (usable(color)) return color
     var low = 0f
     var high = 1f

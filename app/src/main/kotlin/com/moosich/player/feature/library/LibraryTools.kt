@@ -40,7 +40,7 @@ internal fun SearchTools(vm: LibraryViewModel, filter: BrowseQuery, state: Libra
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { vm.rememberSearch(); focus.clearFocus() }))
-        Action(Icons.Rounded.Refresh, "Refresh library") { vm.perform { vm.library.scan() } }
+        Action(Icons.Rounded.Refresh, "Refresh library") { vm.perform { vm.library.scan(refreshArtwork = true) } }
     }
     if (focused && filter.search.isBlank()) LazyRow(
         contentPadding = PaddingValues(horizontal = Rhythm.space), horizontalArrangement = Arrangement.spacedBy(Rhythm.gap)

@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.moosich.player.core.Artwork
@@ -30,14 +31,35 @@ fun BrowseScreen(
     section: String, library: LibraryRepository, collection: PlaylistRepository,
     player: PlaybackRepository, openPlayer: () -> Unit, openLibrary: () -> Unit,
     requestPermission: () -> Unit, hasPermission: Boolean, addFolder: () -> Unit
+) = BrowseContent(section, library, collection, player, openPlayer, openLibrary, requestPermission, hasPermission, addFolder)
+
+@Composable
+internal fun ResonanceHomeScreen(
+    library: LibraryRepository, collection: PlaylistRepository, player: PlaybackRepository,
+    openPlayer: () -> Unit, openLibrary: () -> Unit, openSettings: () -> Unit,
+    requestPermission: () -> Unit, hasPermission: Boolean, addFolder: () -> Unit,
+    atmosphere: com.moosich.player.core.theme.Atmosphere, style: com.moosich.player.core.theme.material.DockStyle
+) = BrowseContent("Home", library, collection, player, openPlayer, openLibrary,
+    requestPermission, hasPermission, addFolder, openSettings, atmosphere, style)
+
+@Composable
+private fun BrowseContent(
+    section: String, library: LibraryRepository, collection: PlaylistRepository,
+    player: PlaybackRepository, openPlayer: () -> Unit, openLibrary: () -> Unit,
+    requestPermission: () -> Unit, hasPermission: Boolean, addFolder: () -> Unit,
+    openSettings: () -> Unit = {},
+    atmosphere: com.moosich.player.core.theme.Atmosphere? = null,
+    style: com.moosich.player.core.theme.material.DockStyle? = null
 ) {
     val vm = viewModel<LibraryViewModel>(key = "browse-$section") { LibraryViewModel(library, collection) }
-    val state by vm.state.collectAsStateWithLifecycle()
-    val filter by vm.query.collectAsStateWithLifecycle()
-    val results by vm.results.collectAsStateWithLifecycle()
-    val scanning by library.loading.collectAsStateWithLifecycle()
+    // Capture one list snapshot per composition. Reading live flows inside the lazy
+    // content builder can change the item count between measuring and looking up keys.
+    val state = vm.state.collectAsStateWithLifecycle().value
+    val filter = vm.query.collectAsStateWithLifecycle().value
+    val results = vm.results.collectAsStateWithLifecycle().value
+    val scanning = library.loading.collectAsStateWithLifecycle().value
     val busy = scanning || state.collections.isEmpty()
-    val error by library.error.collectAsStateWithLifecycle()
+    val error = library.error.collectAsStateWithLifecycle().value
     val notice by vm.notice.collectAsStateWithLifecycle()
     var adding by remember(section) { mutableStateOf<List<Track>?>(null) }
     var rename by remember(section) { mutableStateOf<Playlist?>(null) }
@@ -112,12 +134,17 @@ fun BrowseScreen(
     val scroll = if (filter.detail) detailScroll else mainScroll
     var previous by remember { mutableStateOf(filter) }
     LaunchedEffect(filter) {
-        if (previous != filter && (filter.detail || !previous.detail)) scroll.scrollToItem(0)
+        val reset = previous != filter && (filter.detail || !previous.detail)
         previous = filter
+        if (reset && scroll.canScrollBackward) {
+            // Scaffold may first compose this destination as part of its measure pass.
+            withFrameNanos { }
+            scroll.scrollToItem(0)
+        }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val columns = (maxWidth / Rhythm.tile).toInt().coerceIn(2, 6)
-        LazyColumn(Modifier.fillMaxSize(), state = scroll, contentPadding = PaddingValues(bottom = Rhythm.edge)) {
+        LazyColumn(Modifier.fillMaxSize().testTag(if (section == "Home" && !filter.detail) "home-list" else "browse-list"), state = scroll, contentPadding = PaddingValues(bottom = Rhythm.edge)) {
             if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (error != null) item { Message(error.orEmpty()) }
             if (!filter.detail && section != "Playlists") {
@@ -174,11 +201,8 @@ fun BrowseScreen(
                         }) { Text("Hide this folder") }
                     }
                 }
-                section == "Home" && !hasPermission && state.tracks.isEmpty() -> item {
-                    Text("MoosicH", Modifier.padding(Rhythm.edge), style = MaterialTheme.typography.headlineLarge)
-                    PermissionPrompt(requestPermission, addFolder)
-                }
-                section == "Home" -> home(state, player, openPlayer, openLibrary, ::select, vm)
+                section == "Home" -> home(state, player, openPlayer, openLibrary, openSettings, ::select, vm,
+                    requestPermission, hasPermission, addFolder, busy, atmosphere, style) { adding = listOf(it) }
                 section == "Playlists" -> {
                     item {
                         SectionHeading("Playlists")
@@ -214,7 +238,7 @@ fun BrowseScreen(
                     }
                 }
                 else -> {
-                    item {
+                    item(key = "library-tools", contentType = "library-tools") {
                         SearchTools(vm, filter, state)
                         SortTools(vm, state.options, results, filter, scroll, addFolder)
                     }
@@ -230,7 +254,7 @@ fun BrowseScreen(
                     }
                 }
             }
-            if (!busy && !filter.detail && state.tracks.isEmpty() && hasPermission && section != "Playlists") {
+            if (!busy && !filter.detail && state.tracks.isEmpty() && hasPermission && section == "Library") {
                 item {
                     Message("No songs found. Add a folder or refresh after copying music to this device.")
                     TextButton(addFolder, Modifier.padding(horizontal = Rhythm.space)) { Text("Add folder") }

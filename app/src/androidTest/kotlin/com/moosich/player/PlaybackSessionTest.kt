@@ -1,5 +1,7 @@
 package com.moosich.player
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Rule
@@ -25,7 +27,10 @@ class PlaybackSessionTest {
         }
         ui.runOnIdle { player.enqueue(songs) }
         awaitController { player.state.value.queue.size == 3 }
-        ui.onNodeWithText("Item 1").performClick()
+        val openMiniPlayer = SemanticsMatcher("Open player action") {
+            it.config.getOrNull(SemanticsActions.OnClick)?.label == "Open player"
+        }
+        ui.onNode(hasText("Item 1") and openMiniPlayer).performClick()
         ui.onNodeWithContentDescription("Queue").performScrollTo().performClick()
         ui.onNodeWithText("Item 3").assertExists()
         ui.runOnIdle {

@@ -58,7 +58,8 @@ class SkinRepositoryImpl(context: Context) : SkinRepository {
         val devices = if (!stopped && SkinRule.Headphones in ids) app.headphonesConnected() else flowOf(false)
         combine(clock, devices) { hour, connected ->
             val rule = selectSkinRule(hour, connected, ids, stopped)
-            SkinSelection(rule?.let { targets[it] } ?: manual, ids, stopped, rule)
+            SkinSelection(rule?.let { targets[it] } ?: manual, ids, stopped, rule,
+                usesDefault = rule == null && prefs[active] == null)
         }
     }.distinctUntilChanged().flowOn(Dispatchers.Default)
 

@@ -16,6 +16,8 @@ data class PlaybackState(
     val playbackSpeed: Float,
     val stopAfterCurrent: Boolean,
     val audioSessionId: Int = 0,
+    val hasNext: Boolean = false,
+    val buffering: Boolean = false,
 )
 
 enum class RepeatMode { OFF, ONE, ALL }

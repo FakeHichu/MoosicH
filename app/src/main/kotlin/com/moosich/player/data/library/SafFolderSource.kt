@@ -13,7 +13,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 internal class SafFolderSource(private val context: Context) {
-    suspend fun scan(tree: Uri, indexed: Set<String>, output: MutableList<Track>) {
+    suspend fun scan(tree: Uri, indexed: Set<String>, output: MutableList<Track>,
+                     revisions: MutableMap<String, ArtworkRevision>) {
         val root = DocumentsContract.getTreeDocumentId(tree)
         val pending = ArrayDeque<Pair<String, String>>()
         pending.add(root to root.substringAfter(':').ifBlank { root })
@@ -40,8 +41,11 @@ internal class SafFolderSource(private val context: Context) {
                             val canonical = runCatching { MediaStore.getMediaUri(context, uri) }.getOrNull()
                             if (canonical?.toString() in indexed) continue
                         }
-                        val modified = it.getLong(3) / 1000L
-                        document(uri, name, folder, modified)?.let(output::add)
+                        val modified = if (it.isNull(3)) null else it.getLong(3)
+                        document(uri, name, folder, (modified ?: 0L) / 1000L)?.let { track ->
+                            revisions[track.mediaUri] = ArtworkRevision(track.artworkUri, modified)
+                            output.add(track)
+                        }
                     }
                 }
             }

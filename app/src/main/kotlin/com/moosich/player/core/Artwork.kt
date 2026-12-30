@@ -17,7 +17,7 @@ import com.moosich.player.core.theme.LocalSkin
 import com.moosich.player.model.Track
 
 @Composable
-fun Artwork(track: Track?, modifier: Modifier, onColor: ((Color) -> Unit)? = null) {
+fun Artwork(track: Track?, modifier: Modifier, onColor: ((Color?) -> Unit)? = null) {
     val cache = (LocalContext.current.applicationContext as MoosicHApplication).artwork
     BoxWithConstraints(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
         val size = when (constraints.maxWidth) {
@@ -25,13 +25,20 @@ fun Artwork(track: Track?, modifier: Modifier, onColor: ((Color) -> Unit)? = nul
             in 241..560 -> 560
             else -> 1200
         }
-        val cover by key(track?.mediaUri, track?.artworkUri, size) {
+        val watch = remember(track?.mediaUri, track?.artworkUri) { track?.let(cache::watch) }
+        val revision = watch?.revision?.collectAsState()?.value
+        val cover by key(watch, revision, size) {
             produceState(track?.let { cache.cached(it, size) }) {
-                if (track != null) value = cache.load(track, size)
+                if (track != null && watch != null && revision != null) {
+                    val loaded = cache.load(track, size, watch, revision)
+                    if (watch.revision.value == revision) value = loaded
+                }
             }
         }
         val callback by rememberUpdatedState(onColor)
-        LaunchedEffect(cover) { cover?.accent?.let { callback?.invoke(Color(it)) } }
+        LaunchedEffect(watch, revision, size, cover) {
+            if (watch?.revision?.value == revision) callback?.invoke(cover?.accent?.let { Color(it) })
+        }
         val render: @Composable (ArtworkCache.Cover?) -> Unit = { art ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (art?.image == null) {

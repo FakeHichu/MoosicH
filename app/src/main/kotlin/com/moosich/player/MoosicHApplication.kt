@@ -6,7 +6,7 @@ import com.moosich.player.playback.audio.AudioRuntime
 import com.moosich.player.repository.*
 
 class MoosicHApplication : Application() {
-    val library by lazy { LibraryRepositoryImpl(this) }
+    val library by lazy { LibraryRepositoryImpl(this) { artwork.invalidate(it) } }
     val collection by lazy { PlaylistRepositoryImpl(this, library) }
     val skins by lazy { SkinRepositoryImpl(this) }
     val audio by lazy { AudioRuntime(this) }
